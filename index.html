@@ -267,30 +267,69 @@ body[data-catalogue] .folder-locked::after { content: none; }
   min-height: 100vh; min-height: 100svh;
   background: linear-gradient(to bottom, #0008, #0009 25%, #000a);
 }
-.archive { width: min(1600px, 100%); margin: 0 auto; padding: clamp(32px, 5vw, 72px) clamp(12px, 3vw, 42px) 60px; }
+.archive { --archive-gutter: clamp(14px, 2.6vw, 42px); width: 100%; padding: clamp(30px, 5vw, 66px) 0 60px; }
 .archive-view:focus { outline: none; }
-.archive-year + .archive-year { margin-top: 46px; }
+.archive-filters {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  margin: 0 var(--archive-gutter) 24px;
+}
+.archive-filters button {
+  padding: 8px 13px; border: 1px solid #ffffff30; border-radius: 999px;
+  color: var(--ink); background: #0007; font: 500 13px/1.25 var(--sans);
+  cursor: pointer;
+}
+.archive-filters button:hover { border-color: #ffffff8c; }
+.archive-filters button[aria-pressed="true"] { background: #eeece5; color: #111; border-color: #eeece5; }
+.archive-year + .archive-year { margin-top: 56px; }
 .archive-year h2 {
-  border-top: 1px solid var(--line); margin: 0 0 16px; padding-top: 12px;
+  border-top: 1px solid var(--line); margin: 0 var(--archive-gutter) 24px; padding-top: 12px;
   color: var(--muted); font: 500 clamp(17px, 2.2vw, 25px)/1.2 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-.archive-genres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 4vw, 52px); }
-.archive-genre h3 { margin: 0 0 10px; font-size: clamp(14px, 1.9vw, 20px); font-weight: 550; }
+.archive-genre + .archive-genre { margin-top: clamp(30px, 5vw, 70px); }
+.archive-genre h3 {
+  margin: 0 var(--archive-gutter) 13px; font-size: clamp(16px, 2vw, 24px); font-weight: 550;
+}
 .archive-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(18px, 3vw, 34px) clamp(10px, 1.8vw, 28px);
-  list-style: none; margin: 0; padding: 0;
+  gap: 24px 2px; list-style: none; margin: 0; padding: 0;
 }
+.archive-grid li:only-child { grid-column: 1 / -1; }
 .archive-grid a { display: block; color: var(--ink); font-weight: 530; }
+.archive-grid a:focus-visible { outline-offset: -3px; }
 .archive-grid a:hover .archive-title { text-decoration: underline; text-underline-offset: 4px; }
 .archive-grid img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.archive-title { display: block; margin-top: 8px; overflow-wrap: anywhere; }
-.archive-meta { display: block; margin-top: 2px; color: var(--muted); font-size: .9em; font-weight: 400; overflow-wrap: anywhere; }
+.archive-grid li:only-child img { aspect-ratio: 2.39 / 1; }
+.archive-title, .archive-meta { display: block; margin-inline: var(--archive-gutter); overflow-wrap: anywhere; }
+.archive-title { margin-top: 10px; font-size: clamp(14px, 1.6vw, 20px); }
+.archive-meta { margin-top: 3px; color: var(--muted); font-size: .93em; font-weight: 400; }
+@media (max-width: 680px) { .archive-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.light-cursor { position: fixed; inset: 0 auto auto 0; z-index: 50; pointer-events: none; }
+.light-cursor::before, .light-cursor::after { content: ""; position: absolute; pointer-events: none; }
+.light-cursor::before {
+  left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 1px #0008, 0 0 6px #e6f0ff8c;
+}
+.light-cursor::after {
+  left: 1px; top: -1px; width: 13px; height: 2px; border-radius: 50%;
+  background: linear-gradient(90deg, #fff, #d6eaffaa 52%, transparent);
+  transform: rotate(-47deg); transform-origin: left center;
+  filter: drop-shadow(0 0 2px #bddbffb0) drop-shadow(0 0 1px #000b);
+}
+.light-cursor[data-hover]::after {
+  width: 23px; height: 3px; top: -1.5px;
+  filter: drop-shadow(0 0 4px #bfdfff) drop-shadow(0 0 1px #000b);
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  body[data-light-cursor], body[data-light-cursor] * { cursor: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light-cursor::after { transition: width 130ms ease, height 130ms ease, filter 130ms ease; }
+}
 .folder-layout[data-film-view] { display: block; }
 .folder-layout[data-film-view] .project-sidebar,
 .folder-layout[data-film-view] .detail > :not(.player, .credits) { display: none; }
-@media (max-width: 680px) { .archive-genres { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -504,13 +543,17 @@ body[data-catalogue] .folder-locked::after { content: none; }
 </div>
 <div class="archive-gap" aria-hidden="true" hidden></div>
 <section class="archive-view" id="archive" tabindex="-1" aria-label="Project archive" hidden>
-  <div class="archive"></div>
+  <div class="archive">
+    <div class="archive-filters" role="group" aria-label="Filter by genre"></div>
+    <div class="archive-results"></div>
+  </div>
 </section>
 </main>
 <div class="scroll-controls" role="group" aria-label="Page scrolling" hidden>
   <button type="button" data-scroll-top aria-label="Scroll to top" title="Scroll to top"></button>
   <button type="button" data-scroll-bottom aria-label="Scroll to bottom" title="Scroll to bottom"></button>
 </div>
+<div class="light-cursor" aria-hidden="true" hidden></div>
 <script>const home = document.querySelector('.home');
 const siteContent = document.querySelector('.site-content');
 
@@ -601,7 +644,9 @@ const projectLists = [...document.querySelectorAll('.project-list')];
 
 const archiveGap = document.querySelector('.archive-gap');
 const archiveSection = document.querySelector('.archive-view');
-const archive = archiveSection.querySelector('.archive');
+const archive = archiveSection.querySelector('.archive-results');
+const archiveFilters = archiveSection.querySelector('.archive-filters');
+const genreOrder = ['Teaser', 'VCR', 'Music Video', 'Dance Film'];
 const projectYears = new Map(folders.map(folder => [folder.id, folder.dataset.year]));
 const projectsByYear = new Map();
 for (const project of projects) {
@@ -640,8 +685,33 @@ function archiveCard(project, genre) {
   return card;
 }
 
+function filterArchive(selectedGenre) {
+  for (const button of archiveFilters.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.genre === selectedGenre));
+  }
+  for (const year of archive.children) {
+    let hasVisibleGroup = false;
+    for (const group of year.querySelectorAll('.archive-genre')) {
+      group.hidden = Boolean(selectedGenre) && group.dataset.genre !== selectedGenre;
+      if (!group.hidden) hasVisibleGroup = true;
+    }
+    year.hidden = !hasVisibleGroup;
+  }
+  syncViewport();
+}
+
 function renderArchive() {
-  const genreOrder = ['Teaser', 'VCR', 'Music Video', 'Dance Film'];
+  const availableGenres = new Set([...projectsByYear.values()].flatMap(genres => [...genres.keys()]));
+  for (const genre of ['', ...new Set([...genreOrder, ...availableGenres])]) {
+    if (genre && !availableGenres.has(genre)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.genre = genre;
+    button.textContent = genre || 'All';
+    button.setAttribute('aria-pressed', String(!genre));
+    button.addEventListener('click', () => filterArchive(genre));
+    archiveFilters.append(button);
+  }
   const years = [...projectsByYear.keys()].sort((a, b) => Number(b) - Number(a));
   for (const year of years) {
     const section = document.createElement('section');
@@ -660,6 +730,7 @@ function renderArchive() {
       const label = document.createElement('h3');
       const grid = document.createElement('ul');
       group.className = 'archive-genre';
+      group.dataset.genre = genre;
       label.textContent = genre;
       grid.className = 'archive-grid';
       grid.append(...films.map(project => archiveCard(project, genre)));
@@ -823,6 +894,28 @@ archiveLink.addEventListener('click', event => {
   if (location.hash !== '#archive') history.pushState(null, '', '#archive');
   route(true);
 });
+const lightCursor = document.querySelector('.light-cursor');
+const canShowLightCursor = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+function hideLightCursor() {
+  lightCursor.hidden = true;
+  document.body.removeAttribute('data-light-cursor');
+}
+document.addEventListener('pointermove', event => {
+  const target = event.target;
+  if (event.pointerType !== 'mouse' || !canShowLightCursor.matches || !(target instanceof Element)
+    || target.closest('video[controls], input, textarea, select, [contenteditable]')) {
+    hideLightCursor();
+    return;
+  }
+  lightCursor.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
+  lightCursor.toggleAttribute('data-hover', Boolean(target.closest('a[href], button:not(:disabled)')));
+  lightCursor.hidden = false;
+  document.body.setAttribute('data-light-cursor', '');
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', hideLightCursor);
+window.addEventListener('blur', hideLightCursor);
+canShowLightCursor.addEventListener('change', hideLightCursor);
+
 window.addEventListener('hashchange', () => route());
 route();</script>
 </body>
