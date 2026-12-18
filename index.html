@@ -367,7 +367,15 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
 .folder-layout[data-film-view] { display: block; }
 .folder-layout[data-film-view] .detail { padding-top: 0; }
 .folder-layout[data-film-view] .project-sidebar,
-.folder-layout[data-film-view] .detail > :not(.player, .credits) { display: none; }
+.folder-layout[data-film-view] .detail > :not(.player, .credits, [aria-label="Film images"]) { display: none; }
+.folder-layout[data-film-view] [aria-label="Film images"] {
+  width: min(86%, 1000px); margin: clamp(14px, 2vw, 26px) auto 0;
+}
+.folder-layout[data-film-view] .stills { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+@media (max-width: 650px) {
+  .folder-layout[data-film-view] [aria-label="Film images"] { width: 92%; }
+  .folder-layout[data-film-view] .stills { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .archive-filters { overflow-x: auto; }
 .archive-filters button { appearance: none; white-space: nowrap; flex: none; }
 @media (max-width: 560px) {
