@@ -868,6 +868,7 @@ let framePending = false;
 
 const playButton = landing.querySelector('.landing-play');
 let pendingFilm, watchdog;
+let introPaused = false;
 function variant() {
   if (matchMedia('(max-aspect-ratio: 9/16)').matches) return 'portrait';
   return matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 'hd' : 'original';
@@ -882,6 +883,7 @@ function promptPlay(film) {
   if (film === activeFilm && !landing.hidden && !document.hidden) playButton.hidden = false;
 }
 function startFilm() {
+  if (introPaused) return;
   const film = activeFilm;
   if (pendingFilm === film || !playButton.hidden) return;
   loadFilm(film);
@@ -922,6 +924,7 @@ function startFilm() {
   });
 }
 playButton.addEventListener('click', () => {
+  introPaused = false;
   playButton.hidden = true;
   pendingFilm = null;
   if (activeFilm.error || activeFilm.readyState < 3) activeFilm.load();
@@ -1070,6 +1073,32 @@ for (const entry of projects) {
     for (const other of projects) if (other !== entry) other.querySelector('video')?.pause();
   });
 }
+// Space controls the film occupying the most screen area.
+document.addEventListener('keydown', event => {
+  if ((event.code !== 'Space' && event.key !== ' ') || event.defaultPrevented ||
+      event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
+  const target = event.target;
+  if (target.isContentEditable || target.closest('button, input, select, textarea, [role="button"], [role="slider"]')) return;
+  const candidates = document.fullscreenElement?.matches('video')
+    ? [document.fullscreenElement]
+    : [...document.querySelectorAll('.detail:not([hidden]) .player video')];
+  let chosen, largest = 0;
+  for (const video of candidates) {
+    const box = video.getBoundingClientRect();
+    const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+    if (visible > largest) { chosen = video; largest = visible; }
+  }
+  if (!chosen && !landing.hidden && siteContent.getBoundingClientRect().top > innerHeight / 2) chosen = activeFilm;
+  if (!chosen) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (chosen === activeFilm) {
+    if (chosen.paused || chosen.ended) playButton.click();
+    else { introPaused = true; chosen.pause(); }
+  } else if (chosen.paused || chosen.ended) {
+    chosen.play().catch(() => chosen.focus({ preventScroll: true }));
+  } else chosen.pause();
+}, true);
 document.querySelector('.skip').addEventListener('click', (event) => {
   event.preventDefault();
   document.querySelector('#main').focus();
