@@ -90,13 +90,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
 .folder-back { width: 100%; margin: 0; padding: 14px 0 44px; }
 @media (max-width: 520px) { .folder-grid { min-height: 360px; } }
 .detail { padding: 18px 0 46px; }
-.detail + .detail:not([hidden]) { margin-top: 24px; border-top: 1px solid var(--line); }
+.detail:not([hidden]) + .detail:not([hidden]) { margin-top: 24px; }
 .detail-head { margin: 0 0 13px; }
 .detail-head p { color: var(--muted); margin: 0 0 6px; font-size: 13px; }
 .detail-head h2 { margin: 0; font: 400 clamp(16px,2vw,24px)/1.2 var(--sans); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .detail .subtitle { margin: 9px 0 0; color: var(--ink); }
 .player { margin: 0; background: #000; }
 .player video { display: block; width: 100%; border: 0; }
+.player video:focus:not(:focus-visible) { outline: none; }
 .player video { aspect-ratio: 16/9; object-fit: contain; }
 .out { display: inline-block; margin: 9px 0 0; font-size: 12px; color: var(--muted); }
 .detail-section { margin: clamp(31px,6vw,73px) 0 0; }
@@ -120,7 +121,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
 .detail-head, .credits, .project-stream .detail > .out, .folder-back { padding-inline: 12px; }
 @media (max-width: 650px) {
   .folder-layout { display: block; }
-  .project-sidebar { z-index: 2; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .project-sidebar { z-index: 2; padding: 6px 12px; background: var(--bg); }
   .project-list { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
   .detail { scroll-margin-top: 50px; }
 }
