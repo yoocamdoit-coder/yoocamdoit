@@ -582,7 +582,7 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 </div>
 </div>
 
-<div class="folder-back" hidden><a class="out" href="#">← Home</a></div>
+<div class="folder-back" hidden><a class="out" href="#work">← Back</a></div>
 <section class="contact-view" id="contact" aria-labelledby="contact-title" hidden>
   <h1 id="contact-title" tabindex="-1">Contact</h1>
   <dl class="contact-details">
@@ -1079,15 +1079,21 @@ document.querySelector('.skip').addEventListener('click', (event) => {
   document.querySelector('#main').focus();
   document.querySelector('#main').scrollIntoView();
 });
-// Keep one in-site history entry above the intro, so Back returns home.
+// Record the viewport before leaving each project, folder or archive.
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
       event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
   event.preventDefault();
-  if (!link.hash) return showIntro();
-  const method = history.state?.portfolioSection ? 'replaceState' : 'pushState';
-  history[method]({ portfolioSection: true }, '', link.hash);
+  if (back.contains(link) && history.state?.portfolioSection) {
+    history.back();
+    return;
+  }
+  if (link.hash !== location.hash || (!link.hash && window.scrollY > 0)) {
+    history.replaceState({ ...history.state, y: window.scrollY,
+      genre: archiveFilters.querySelector('[aria-pressed="true"]')?.dataset.genre || '' }, '');
+    history.pushState({ portfolioSection: true }, '', link.hash || location.pathname + location.search);
+  }
   route(link === archiveLink);
 });
 const focusCursor = document.querySelector('.focus-cursor');
@@ -1119,14 +1125,16 @@ function showIntro() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', event => {
-  if (event.state?.portfolioSection) route();
-  else showIntro();
-});
-window.addEventListener('pageshow', event => {
-  if (event.persisted) showIntro();
+  route();
+  const state = event.state;
+  if (state && Number.isFinite(state.y)) {
+    if (!archiveSection.hidden) filterArchive(state.genre || '');
+    window.scrollTo(0, state.y);
+    syncViewport();
+  }
 });
 const navigationType = performance.getEntriesByType('navigation')[0]?.type;
-if (navigationType === 'reload' || navigationType === 'back_forward') showIntro();
+if (navigationType === 'reload') showIntro();
 else route();</script>
 </body>
 </html>
