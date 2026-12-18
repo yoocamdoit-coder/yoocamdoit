@@ -371,6 +371,9 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
     padding: 10px clamp(3px, calc(8vw - 22px), 12px);
   }
 }
+.home > .site-name { margin: 16px clamp(16px,3vw,45px); }
+.home { grid-template-rows: auto 1fr; }
+.landing-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); border:1px solid #fff8; border-radius:50%; width:62px; height:62px; background:#0008; color:white; font-size:22px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -378,6 +381,7 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
 <section class="landing" id="intro" aria-label="Selected films" tabindex="-1" hidden>
   <video class="landing-film" poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
   <video class="landing-film" poster="./media/victor-thumbnail.jpg" data-source="./media/victor.mp4" muted playsinline preload="auto" aria-label="Victor" hidden></video>
+  <button type="button" class="landing-play" aria-label="Play video" hidden>▶</button>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
 <main id="main" class="site-content shell" tabindex="-1">
@@ -852,17 +856,87 @@ const [landingFilm, victorFilm] = landing.querySelectorAll('video');
 let activeFilm = landingFilm;
 let framePending = false;
 
-function loadFilm(film) {
-  if (!film.hasAttribute('src')) film.src = film.dataset.source;
+const playButton = landing.querySelector('.landing-play');
+let pendingFilm, watchdog;
+function variant() {
+  if (matchMedia('(max-aspect-ratio: 9/16)').matches) return 'portrait';
+  return matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 'hd' : 'original';
 }
+function loadFilm(film, type = variant()) {
+  if (film.hasAttribute('src')) return;
+  film.muted = film.defaultMuted = film.playsInline = true;
+  film.dataset.variant = type;
+  film.src = type === 'original' ? film.dataset.source : film.dataset.source.replace('.mp4', '-' + type + '.mp4');
+}
+function promptPlay(film) {
+  if (film === activeFilm && !landing.hidden && !document.hidden) playButton.hidden = false;
+}
+function startFilm() {
+  const film = activeFilm;
+  if (pendingFilm === film || !playButton.hidden) return;
+  loadFilm(film);
+  if (!film.paused) return;
+  film.muted = true;
+  pendingFilm = film;
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => { if (film.readyState < 3 || film.paused) promptPlay(film); }, 8000);
+  film.play().catch(() => { if (!film.error && film.paused) promptPlay(film); }).finally(() => {
+    if (pendingFilm === film) pendingFilm = null;
+  });
+}
+for (const film of [landingFilm, victorFilm]) {
+  film.addEventListener('playing', () => {
+    if (film !== activeFilm || landing.hidden || document.hidden) return film.pause();
+    clearTimeout(watchdog);
+    playButton.hidden = true;
+  });
+  film.addEventListener('waiting', () => {
+    if (film !== activeFilm) return;
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => { if (film.readyState < 3) promptPlay(film); }, 8000);
+  });
+  film.addEventListener('pause', () => {
+    if (!film.ended && film.paused) promptPlay(film);
+  });
+  film.addEventListener('error', () => {
+    if (!film.dataset.fallback) {
+      film.dataset.fallback = '1';
+      film.removeAttribute('src');
+      loadFilm(film, film.dataset.variant === 'hd' ? 'original' : 'hd');
+      if (film === activeFilm && !landing.hidden && !document.hidden) {
+        pendingFilm = null;
+        startFilm();
+      }
+    } else promptPlay(film);
+  });
+}
+playButton.addEventListener('click', () => {
+  playButton.hidden = true;
+  pendingFilm = null;
+  if (activeFilm.error || activeFilm.readyState < 3) activeFilm.load();
+  startFilm();
+});
+window.addEventListener('pageshow', syncViewport);
+window.addEventListener('orientationchange', () => setTimeout(() => {
+  for (const film of [landingFilm, victorFilm]) {
+    if (!film.src || film.dataset.fallback || film.dataset.variant === variant()) continue;
+    const position = film.currentTime;
+    if (pendingFilm === film) pendingFilm = null;
+    film.removeAttribute('src');
+    loadFilm(film);
+    if (position && film === activeFilm) film.currentTime = position;
+  }
+  syncViewport();
+}, 350));
 
 landingFilm.addEventListener('timeupdate', () => {
-  if (landingFilm.duration - landingFilm.currentTime <= 4) loadFilm(victorFilm);
+  if (landingFilm.duration - landingFilm.currentTime <= 4 && landingFilm.currentTime > 0) loadFilm(victorFilm);
 });
 function showLandingFilm(film) {
   loadFilm(film);
   if (film.ended) film.currentTime = 0;
   activeFilm.hidden = true;
+  playButton.hidden = true;
   activeFilm = film;
   activeFilm.hidden = false;
   syncViewport();
@@ -895,9 +969,9 @@ function syncViewport() {
   scrollControls.style.setProperty('--scroll-controls-opacity', controlsOpacity.toFixed(3));
 
   if (!landing.hidden && !document.hidden && !activeFilm.ended) {
-    loadFilm(activeFilm);
-    if (activeFilm.paused) activeFilm.play().catch(() => {});
+    startFilm();
   } else {
+    clearTimeout(watchdog);
     activeFilm.pause();
   }
 
@@ -946,6 +1020,10 @@ function route(smoothArchive = false) {
   const showsWork = !folder && !isContact;
   landing.hidden = home.hidden = !showsWork;
   document.body.toggleAttribute('data-catalogue', showsWork);
+  const brand = document.getElementById('site-name');
+  const brandParent = showsWork ? home : masthead;
+  if (brand.parentElement !== brandParent) brandParent.prepend(brand);
+  measureHeader();
   archiveSection.hidden = !showsWork;
   if (!showsWork) stopArchivePreview();
   if (showsWork && !archive.hasChildNodes()) renderArchive();
