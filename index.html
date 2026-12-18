@@ -402,7 +402,7 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <section class="landing" id="intro" aria-label="Featured film" tabindex="-1" hidden>
-  <video class="landing-film" loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
+  <video class="landing-film" autoplay loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
   <button type="button" class="landing-play" aria-label="Play video" hidden>▶</button>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
@@ -877,7 +877,6 @@ let framePending = false;
 
 const playButton = landing.querySelector('.landing-play');
 let pendingFilm, watchdog;
-let introPaused = false;
 function variant() {
   if (matchMedia('(max-aspect-ratio: 9/16)').matches) return 'portrait';
   return matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 'hd' : 'original';
@@ -892,7 +891,6 @@ function promptPlay(film) {
   if (film === activeFilm && !landing.hidden && !document.hidden) playButton.hidden = false;
 }
 function startFilm() {
-  if (introPaused) return;
   const film = activeFilm;
   if (pendingFilm === film || !playButton.hidden) return;
   loadFilm(film);
@@ -918,7 +916,11 @@ function startFilm() {
     watchdog = setTimeout(() => { if (film.readyState < 3) promptPlay(film); }, 8000);
   });
   film.addEventListener('pause', () => {
-    if (!film.ended && film.paused) promptPlay(film);
+    if (film.paused && !film.error && !landing.hidden && !document.hidden && playButton.hidden) {
+      setTimeout(() => {
+        if (film.paused && !landing.hidden && !document.hidden && playButton.hidden) startFilm();
+      }, 250);
+    }
   });
   film.addEventListener('error', () => {
     if (!film.dataset.fallback) {
@@ -933,7 +935,6 @@ function startFilm() {
   });
 }
 playButton.addEventListener('click', () => {
-  introPaused = false;
   playButton.hidden = true;
   pendingFilm = null;
   if (activeFilm.error || activeFilm.readyState < 3) activeFilm.load();
@@ -1097,14 +1098,10 @@ document.addEventListener('keydown', event => {
     const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
     if (visible > largest) { chosen = video; largest = visible; }
   }
-  if (!chosen && !landing.hidden && siteContent.getBoundingClientRect().top > innerHeight / 2) chosen = activeFilm;
-  if (!chosen) return;
+  if (!chosen || chosen === activeFilm) return;
   event.preventDefault();
   if (event.repeat) return;
-  if (chosen === activeFilm) {
-    if (chosen.paused || chosen.ended) playButton.click();
-    else { introPaused = true; chosen.pause(); }
-  } else if (chosen.paused || chosen.ended) {
+  if (chosen.paused || chosen.ended) {
     chosen.play().catch(() => chosen.focus({ preventScroll: true }));
   } else chosen.pause();
 }, true);
