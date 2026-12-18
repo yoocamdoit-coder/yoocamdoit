@@ -363,6 +363,7 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
   .focus-cursor[data-hover]::before { transition: box-shadow 500ms ease-in; }
 }
 .folder-layout[data-film-view] { display: block; }
+.folder-layout[data-film-view] .detail { padding-top: 0; }
 .folder-layout[data-film-view] .project-sidebar,
 .folder-layout[data-film-view] .detail > :not(.player, .credits) { display: none; }
 .archive-filters { overflow-x: auto; }
@@ -1017,6 +1018,7 @@ function route(smoothArchive = false) {
     if (showsWork) brand.after(byline);
     else masthead.append(byline);
   }
+  masthead.hidden = Boolean(folder);
   measureHeader();
   archiveSection.hidden = !showsWork;
   if (!showsWork) stopArchivePreview();
