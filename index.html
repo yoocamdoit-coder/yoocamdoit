@@ -384,6 +384,19 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
 .home { grid-template-rows: auto auto 1fr; }
 .landing-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); border:1px solid #fff8; border-radius:50%; width:62px; height:62px; background:#0008; color:white; font-size:22px; cursor:pointer; }
 body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
+@media (min-width: 901px) {
+  .folder-layout {
+    width: 94%; margin-inline: auto;
+    grid-template-columns: clamp(165px, 16vw, 260px) minmax(0, 1fr);
+    column-gap: 2vw;
+  }
+  .project-sidebar { padding-inline: 0; }
+  .project-list { gap: 10px; }
+  .project-list a { font-size: 13px; line-height: 1.45; }
+  .project-stream { width: min(100%, 138.66vh, 1500px); margin-inline: auto; }
+  .folder-layout[data-film-view] .project-stream { max-width: 82vw; }
+  .player video:not(:fullscreen) { max-height: 78vh; }
+}
 </style>
 </head>
 <body>
@@ -676,10 +689,6 @@ const folders = [...document.querySelectorAll('.folder-view')];
 const projects = [...document.querySelectorAll('.detail')];
 function projectLabel(project) {
   return project.dataset.archiveTitle ?? project.querySelector('.project-artist')?.textContent.trim() ?? project.dataset.title;
-}
-for (const link of document.querySelectorAll('.project-list a')) {
-  const project = document.getElementById(link.hash.slice(1));
-  if (project) link.textContent = projectLabel(project);
 }
 const back = document.querySelector('.folder-back');
 const contact = document.querySelector('.contact-view');
