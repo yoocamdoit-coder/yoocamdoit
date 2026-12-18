@@ -209,7 +209,7 @@ body[data-catalogue] .catalogue-screen {
 body[data-catalogue] .masthead { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 body[data-catalogue] .folder-tile { background: transparent; }
-body[data-catalogue] .folder-locked { background: #000; box-shadow: inset 0 1px 0 #393939; }
+body[data-catalogue] .folder-locked { background: #000; }
 body[data-catalogue] .folder-locked::after { content: none; }
 
 .scroll-cue {
@@ -405,6 +405,11 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
   .project-stream { width: min(100%, 138.66vh, 1500px); margin-inline: auto; }
   .folder-layout[data-film-view] .project-stream { max-width: 82vw; }
   .player video:not(:fullscreen) { max-height: 78vh; }
+}
+.folder-layout:not([data-film-view]) .player + [aria-label="Film images"] {
+  margin-top: clamp(12px, 1.5vw, 24px);
+  padding-top: clamp(12px, 1.5vw, 24px);
+  border-top: 1px solid #393939;
 }
 </style>
 </head>
