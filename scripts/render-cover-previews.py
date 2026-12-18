@@ -27,5 +27,20 @@ def main():
             str(args.media / f"{name}-preview.mp4"),
         ], check=True)
 
+    # Preserve the centre crop used by object-fit: cover on tall phones.
+    for film in ("run-alone", "victor"):
+        for variant, vf in (("portrait", "crop=1216:2160,scale=1080:1920:flags=lanczos"),
+                            ("hd", "scale=1920:1080:flags=lanczos")):
+            subprocess.run([
+                args.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-threads", "2", "-i", str(args.media / f"{film}.mp4"),
+                "-map", "0:v:0", "-an", "-filter_threads", "2", "-vf", vf + ",setsar=1",
+                "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1",
+                "-threads", "3", "-preset", "veryfast", "-crf", "17",
+                "-maxrate", "6500k", "-bufsize", "13000k", "-g", "48",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                str(args.media / f"{film}-{variant}.mp4"),
+            ], check=True)
+
 if __name__ == "__main__":
     main()
