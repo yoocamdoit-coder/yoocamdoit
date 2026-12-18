@@ -170,7 +170,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
   .site-byline { font-size: 11px; }
 }
 
-.project-list a[aria-current] { font-weight: 650; }
+.project-list a[aria-current] { font-weight: 700; }
 .folder-label { font-weight: 620; }
 .folder-label time { font-weight: 400; }
 .contact-details dt { font-weight: 600; }
@@ -956,9 +956,30 @@ window.addEventListener('orientationchange', () => setTimeout(() => {
 }, 350));
 
 
+const projectLinks = new Map(projects.map(project => [
+  project, document.querySelector('.project-list a[href="#' + project.id + '"]')
+]));
+let highlightedProject;
+function syncProjectTitle(height, limit) {
+  const entries = projects.filter(project => !project.hidden);
+  let current = null;
+  if (entries.length > 1) {
+    const midpoint = height / 2;
+    current = entries[0];
+    for (const project of entries) {
+      if (project.getBoundingClientRect().top <= midpoint) current = project;
+    }
+    if (limit > 0 && window.scrollY >= limit - 2) current = entries[entries.length - 1];
+  }
+  if (current === highlightedProject) return;
+  projectLinks.get(highlightedProject)?.removeAttribute('aria-current');
+  projectLinks.get(current)?.setAttribute('aria-current', 'location');
+  highlightedProject = current;
+}
 function syncViewport() {
   const viewportHeight = window.innerHeight;
   const scrollLimit = document.documentElement.scrollHeight - viewportHeight;
+  syncProjectTitle(viewportHeight, scrollLimit);
   scrollControls.hidden = scrollLimit <= 2;
   scrollTopButton.disabled = window.scrollY <= 2;
   scrollBottomButton.disabled = scrollLimit - window.scrollY <= 2;
@@ -1054,10 +1075,7 @@ function route(smoothArchive = false) {
   layout.toggleAttribute('data-film-view', Boolean(focusedFilm));
   for (const list of projectLists) {
     list.hidden = list.dataset.folder !== folder?.id;
-    for (const link of list.querySelectorAll('a')) {
-      if (link.hash === '#' + (directProject ?? entries[0])?.id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+
   }
   for (const entry of entries) {
     const video = entry.querySelector('video[data-source]');
