@@ -1,46 +1,44 @@
-"""Extract the uninterrupted home preview sequences from the published films."""
+"""Install verified, master-encoded films and previews for the portfolio."""
 from argparse import ArgumentParser
 from pathlib import Path
+import hashlib
+import os
+import shutil
 import subprocess
+import tempfile
+import zipfile
 
-# Start and exclusive end frames at 24 fps. None means play through the source end.
-COVERS = {
-    "commercial": ("run-alone", 399, None, "scale=960:540"),
-    "personal": ("victor", 1851, 2205, "crop=iw*3/4:ih,scale=960:720"),
-}
+PACKAGE = 'yoocamdoit-films-hq.zip'
+SHA256 = '8f06e38b31b7e56a5a5d65179752dfb07daf95f7e571bea6f4f7e2d211801a4c'
+FILMS = {'gone-and-again', 'howfar', 'hui-switch', 'rum-summer', 'run-alone', 'victor',
+         'run-alone-portrait', 'run-alone-hd', 'commercial-preview', 'personal-preview'}
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("media", type=Path)
-    parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument('media', type=Path)
+    parser.add_argument('--package', type=Path)
     args = parser.parse_args()
-    for name, (film, start, end, framing) in COVERS.items():
-        length = [] if end is None else ["-frames:v", str(end - start)]
-        subprocess.run([
-            args.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-            "-threads", "2", "-ss", f"{start / 24:.6f}",
-            "-i", str(args.media / f"{film}.mp4"), "-map", "0:v:0", "-an",
-            "-filter_threads", "2", "-vf", f"fps=24,{framing},setsar=1",
-            *length, "-c:v", "libx264", "-preset", "fast",
-            "-crf", "24", "-maxrate", "1800k", "-bufsize", "3600k",
-            "-threads", "2", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-            str(args.media / f"{name}-preview.mp4"),
-        ], check=True)
+    with tempfile.TemporaryDirectory() as temp:
+        package = args.package or Path(temp) / PACKAGE
+        if not args.package:
+            subprocess.run(['gh', 'release', 'download', 'portfolio-assets', '--repo',
+                            os.environ['GITHUB_REPOSITORY'], '--pattern', PACKAGE,
+                            '--output', str(package)], check=True)
+        digest = hashlib.sha256()
+        with package.open('rb') as stream:
+            for data in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(data)
+        if digest.hexdigest() != SHA256:
+            raise ValueError('Unexpected video archive checksum')
+        with zipfile.ZipFile(package) as source:
+            names = {name + '.mp4' for name in FILMS}
+            if set(source.namelist()) != names or len(source.infolist()) != len(names):
+                raise ValueError('Unexpected video list')
+            args.media.mkdir(parents=True, exist_ok=True)
+            for name in sorted(names):
+                with source.open(name) as src, (args.media / name).open('wb') as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                print(name, (args.media / name).stat().st_size)
 
-    # Preserve the centre crop used by object-fit: cover on tall phones.
-    for film in ("run-alone", "victor"):
-        for variant, vf in (("portrait", "crop=1216:2160,scale=1080:1920:flags=lanczos"),
-                            ("hd", "scale=1920:1080:flags=lanczos")):
-            subprocess.run([
-                args.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-                "-threads", "2", "-i", str(args.media / f"{film}.mp4"),
-                "-map", "0:v:0", "-an", "-filter_threads", "2", "-vf", vf + ",setsar=1",
-                "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1",
-                "-threads", "3", "-preset", "veryfast", "-crf", "17",
-                "-maxrate", "6500k", "-bufsize", "13000k", "-g", "48",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                str(args.media / f"{film}-{variant}.mp4"),
-            ], check=True)
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
