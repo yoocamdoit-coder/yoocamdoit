@@ -22,6 +22,7 @@
   font-weight: 350;
 }
 *,*::before,*::after { box-sizing: border-box; }
+html, body { background-color: #000; overscroll-behavior-y: none; }
 body { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offset: 5px; }
@@ -41,7 +42,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
   min-height: 100vh; min-height: 100svh;
 }
 .home { display: grid; flex: 1 0 auto; }
-.folder-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 1px; min-height: 380px; }
+.folder-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 0; min-height: 380px; }
 .folder-tile { display: block; min-width: 0; position: relative; isolation: isolate; overflow: hidden; background: #000; }
 .folder-tile::after { content: ""; position: absolute; inset: 0; background: #0005; pointer-events: none; }
 .folder-tile img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -119,7 +120,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
   align-items: center; gap: 6px 18px;
   padding: 15px max(clamp(16px, 3vw, 45px), env(safe-area-inset-right))
     13px max(clamp(16px, 3vw, 45px), env(safe-area-inset-left));
-  background: rgb(8 8 8 / 72%); border-bottom: 1px solid #ffffff1a;
+  background: rgb(8 8 8 / 72%); border-bottom: none;
   backdrop-filter: blur(18px) saturate(1.1);
   -webkit-backdrop-filter: blur(18px) saturate(1.1);
 }
@@ -191,7 +192,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
 }
 body[data-catalogue] .site-content { background: transparent; }
 body[data-catalogue] .catalogue-screen {
-  background: linear-gradient(to bottom, transparent, #0003 14%, #0003 81%, #0005);
+  background: linear-gradient(to bottom, transparent, #0003 14%, #0003 81%, #0008);
 }
 body[data-catalogue] .masthead { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 body[data-catalogue] .masthead::before {
@@ -203,7 +204,7 @@ body[data-catalogue] .masthead::before {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 68%);
 }
 body[data-catalogue] .folder-tile { background: transparent; }
-body[data-catalogue] .folder-locked { background: linear-gradient(to bottom, #0002, transparent); }
+body[data-catalogue] .folder-locked { background: transparent; }
 body[data-catalogue] .folder-locked::after { content: none; }
 
 .scroll-cue {
@@ -261,18 +262,24 @@ body[data-catalogue] .folder-locked::after { content: none; }
   .scroll-controls { right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
 
-.archive-gap {
-  min-height: clamp(225px, 54svh, 570px);
-  background: linear-gradient(to bottom, #0005, #000d 34%, #000d 67%, #0008);
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.credit-name strong { font-weight: 700; color: var(--ink); }
+body[data-catalogue] .masthead { position: fixed; inset: 0 0 auto; background: linear-gradient(#000b, #0006); }
+body[data-catalogue] .masthead::before { background: #0005; }
+body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px); }
+#archive { scroll-margin-top: var(--header-height, 86px); }
+@media(max-width: 380px) {
+  .masthead .site-name { font-size: 18px; }
+  .masthead .site-nav a { padding-inline: 4px; }
 }
 .archive-view {
   min-height: 100vh; min-height: 100svh;
-  background: linear-gradient(to bottom, #0008, #0009 25%, #000a);
+  background: linear-gradient(to bottom, #0008, #0009 25%, #000a 80%, #000);
 }
 .archive { --archive-gutter: clamp(14px, 2.6vw, 42px); width: 100%; padding: clamp(30px, 5vw, 66px) 0 60px; font: var(--menu-font); }
 .archive-view:focus { outline: none; }
 .archive-filters {
-  display: flex; flex-wrap: wrap; gap: 7px;
+  display: flex; flex-wrap: nowrap; gap: 7px;
   margin: 0 var(--archive-gutter) 24px;
 }
 .archive-filters button {
@@ -355,6 +362,15 @@ body[data-catalogue] .folder-locked::after { content: none; }
 .folder-layout[data-film-view] { display: block; }
 .folder-layout[data-film-view] .project-sidebar,
 .folder-layout[data-film-view] .detail > :not(.player, .credits) { display: none; }
+.archive-filters { overflow-x: auto; }
+.archive-filters button { appearance: none; white-space: nowrap; flex: none; }
+@media (max-width: 560px) {
+  .archive-filters { gap: clamp(3px, 1vw, 6px); }
+  .archive-filters button {
+    flex: 1 0 auto; font: 400 clamp(11px, 3.1vw, 13px)/1.2 Arial, sans-serif;
+    padding: 10px clamp(3px, calc(8vw - 22px), 12px);
+  }
+}
 </style>
 </head>
 <body>
@@ -418,7 +434,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">1ST AD</span> <span class="credit-separator">:</span> <span class="credit-name">MISEONG KIM</span></div>
   <div class="credit-line"><span class="credit-role">2ND AD</span> <span class="credit-separator">:</span> <span class="credit-name">TYLER</span></div>
   <div class="credit-line"><span class="credit-role">PA</span> <span class="credit-separator">:</span> <span class="credit-name">MINGYU PARK, YONGBAE KIM</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">1ST AC</span> <span class="credit-separator">:</span> <span class="credit-name">HYUNJI KIM</span></div>
   <div class="credit-line"><span class="credit-role">2ND AC</span> <span class="credit-separator">:</span> <span class="credit-name">YUNTAE GO</span></div>
   <div class="credit-line"><span class="credit-role">3RD AC</span> <span class="credit-separator">:</span> <span class="credit-name">TAEMIN WOO</span></div>
@@ -446,7 +462,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">PRODUCER</span> <span class="credit-separator">:</span> <span class="credit-name">SANGGI NAMGUNG</span></div>
   <div class="credit-line"><span class="credit-role">AD</span> <span class="credit-separator">:</span> <span class="credit-name">YOUNGHEE SHIN</span></div>
   <div class="credit-line"><span class="credit-role">PRODUCTION DEPARTMENT</span> <span class="credit-separator">:</span> <span class="credit-name">YOUNG DAE KIM, JU WON KIM</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">1ST AC</span> <span class="credit-separator">:</span> <span class="credit-name">JINHYEOK KIM, INWOO SONG</span></div>
   <div class="credit-line"><span class="credit-role">2ND AC</span> <span class="credit-separator">:</span> <span class="credit-name">SUNGU KIM, JEONGWOO MAENG</span></div>
   <div class="credit-line"><span class="credit-role">3RD AC</span> <span class="credit-separator">:</span> <span class="credit-name">WONGEUN JEONG</span></div>
@@ -475,7 +491,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">DIRECTOR</span> <span class="credit-separator">:</span> <span class="credit-name">SEUNGMIN LIM</span></div>
   <div class="credit-line"><span class="credit-role">PRODUCTION PRODUCER</span> <span class="credit-separator">:</span> <span class="credit-name">MISEONG KIM</span></div>
   <div class="credit-line"><span class="credit-role">PRODUCTION ASSISTANT</span> <span class="credit-separator">:</span> <span class="credit-name">DONGGYU KIM</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">1ST AC</span> <span class="credit-separator">:</span> <span class="credit-name">SEUNGYONG SHIN</span></div>
   <div class="credit-line"><span class="credit-role">2ND AC</span> <span class="credit-separator">:</span> <span class="credit-name">JISEONG HAN</span></div>
   <div class="credit-line"><span class="credit-role">3RD AC</span> <span class="credit-separator">:</span> <span class="credit-name">JINHYEOK KIM, WOOHYEON LEE</span></div>
@@ -504,7 +520,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">PRODUCER</span> <span class="credit-separator">:</span> <span class="credit-name">MISEONG KIM</span></div>
   <div class="credit-line"><span class="credit-role">1ST AD</span> <span class="credit-separator">:</span> <span class="credit-name">JUNGMIN SONG</span></div>
   <div class="credit-line"><span class="credit-role">2ND AD</span> <span class="credit-separator">:</span> <span class="credit-name">HAGYEONG JANG</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">1ST AC</span> <span class="credit-separator">:</span> <span class="credit-name">WOOHYEON LEE</span></div>
   <div class="credit-line"><span class="credit-role">GAFFER</span> <span class="credit-separator">:</span> <span class="credit-name">YEJUN CHOI</span></div>
   <div class="credit-line"><span class="credit-role">EDIT</span> <span class="credit-separator">:</span> <span class="credit-name">SEUNGMIN YIM</span></div>
@@ -522,7 +538,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">PRODUCER</span> <span class="credit-separator">:</span> <span class="credit-name">SANGGI NAMGUNG</span></div>
   <div class="credit-line"><span class="credit-role">ASSISTANT DIRECTOR</span> <span class="credit-separator">:</span> <span class="credit-name">MISEONG KIM</span></div>
   <div class="credit-line"><span class="credit-role">PRODUCTION ASSISTANT</span> <span class="credit-separator">:</span> <span class="credit-name">DONGGYU KIM</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">FOCUS PULLER</span> <span class="credit-separator">:</span> <span class="credit-name">SEUNGYONG SHIN</span></div>
   <div class="credit-line"><span class="credit-role">ASSISTANT CREW</span> <span class="credit-separator">:</span> <span class="credit-name">WOOHYEON LEE, DAE YOUNG KIM</span></div>
   <div class="credit-line"><span class="credit-role">ART DIRECTOR</span> <span class="credit-separator">:</span> <span class="credit-name">MINGEE KIM</span></div>
@@ -542,7 +558,7 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <div class="credit-line"><span class="credit-role">DIRECTOR</span> <span class="credit-separator">:</span> <span class="credit-name">JAEHUN LEE</span></div>
   <div class="credit-line"><span class="credit-role">PD</span> <span class="credit-separator">:</span> <span class="credit-name">SANGGI NAMGUNG</span></div>
   <div class="credit-line"><span class="credit-role">AD</span> <span class="credit-separator">:</span> <span class="credit-name">YOUNGHEE SHIN</span></div>
-  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name">GWANYEOL YOO</span></div>
+  <div class="credit-line"><span class="credit-role">DOP</span> <span class="credit-separator">:</span> <span class="credit-name"><strong>GWANYEOL YOO</strong></span></div>
   <div class="credit-line"><span class="credit-role">1ST</span> <span class="credit-separator">:</span> <span class="credit-name">SEUNGYONG SHIN</span></div>
   <div class="credit-line"><span class="credit-role">GAFFER</span> <span class="credit-separator">:</span> <span class="credit-name">WANSU KIM</span></div>
   <div class="credit-line"><span class="credit-role">ART</span> <span class="credit-separator">:</span> <span class="credit-name">YOUNGHEE SHIN</span></div>
@@ -566,7 +582,6 @@ body[data-catalogue] .folder-locked::after { content: none; }
   <a class="contact-qr" href="https://www.instagram.com/yoocamdoit/" target="_blank" rel="noopener noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNyAzNyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDM3djM3SDB6Ii8+PHBhdGggZmlsbD0iIzExMSIgZD0iTTQgNGgxdjFoLTF6TTUgNGgxdjFoLTF6TTYgNGgxdjFoLTF6TTcgNGgxdjFoLTF6TTggNGgxdjFoLTF6TTkgNGgxdjFoLTF6TTEwIDRoMXYxaC0xek0xMyA0aDF2MWgtMXpNMTUgNGgxdjFoLTF6TTE2IDRoMXYxaC0xek0xNyA0aDF2MWgtMXpNMTggNGgxdjFoLTF6TTE5IDRoMXYxaC0xek0yMCA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTIzIDRoMXYxaC0xek0yNiA0aDF2MWgtMXpNMjcgNGgxdjFoLTF6TTI4IDRoMXYxaC0xek0yOSA0aDF2MWgtMXpNMzAgNGgxdjFoLTF6TTMxIDRoMXYxaC0xek0zMiA0aDF2MWgtMXpNNCA1aDF2MWgtMXpNMTAgNWgxdjFoLTF6TTEyIDVoMXYxaC0xek0xNSA1aDF2MWgtMXpNMTggNWgxdjFoLTF6TTE5IDVoMXYxaC0xek0yMyA1aDF2MWgtMXpNMjYgNWgxdjFoLTF6TTMyIDVoMXYxaC0xek00IDZoMXYxaC0xek02IDZoMXYxaC0xek03IDZoMXYxaC0xek04IDZoMXYxaC0xek0xMCA2aDF2MWgtMXpNMTMgNmgxdjFoLTF6TTE0IDZoMXYxaC0xek0yMyA2aDF2MWgtMXpNMjYgNmgxdjFoLTF6TTI4IDZoMXYxaC0xek0yOSA2aDF2MWgtMXpNMzAgNmgxdjFoLTF6TTMyIDZoMXYxaC0xek00IDdoMXYxaC0xek02IDdoMXYxaC0xek03IDdoMXYxaC0xek04IDdoMXYxaC0xek0xMCA3aDF2MWgtMXpNMTMgN2gxdjFoLTF6TTE0IDdoMXYxaC0xek0xNyA3aDF2MWgtMXpNMTkgN2gxdjFoLTF6TTIwIDdoMXYxaC0xek0yMiA3aDF2MWgtMXpNMjYgN2gxdjFoLTF6TTI4IDdoMXYxaC0xek0yOSA3aDF2MWgtMXpNMzAgN2gxdjFoLTF6TTMyIDdoMXYxaC0xek00IDhoMXYxaC0xek02IDhoMXYxaC0xek03IDhoMXYxaC0xek04IDhoMXYxaC0xek0xMCA4aDF2MWgtMXpNMTIgOGgxdjFoLTF6TTE0IDhoMXYxaC0xek0xNSA4aDF2MWgtMXpNMTcgOGgxdjFoLTF6TTE4IDhoMXYxaC0xek0xOSA4aDF2MWgtMXpNMjEgOGgxdjFoLTF6TTIyIDhoMXYxaC0xek0yMyA4aDF2MWgtMXpNMjQgOGgxdjFoLTF6TTI2IDhoMXYxaC0xek0yOCA4aDF2MWgtMXpNMjkgOGgxdjFoLTF6TTMwIDhoMXYxaC0xek0zMiA4aDF2MWgtMXpNNCA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTE1IDloMXYxaC0xek0xNiA5aDF2MWgtMXpNMTggOWgxdjFoLTF6TTE5IDloMXYxaC0xek0yMCA5aDF2MWgtMXpNMjIgOWgxdjFoLTF6TTIzIDloMXYxaC0xek0yNCA5aDF2MWgtMXpNMjYgOWgxdjFoLTF6TTMyIDloMXYxaC0xek00IDEwaDF2MWgtMXpNNSAxMGgxdjFoLTF6TTYgMTBoMXYxaC0xek03IDEwaDF2MWgtMXpNOCAxMGgxdjFoLTF6TTkgMTBoMXYxaC0xek0xMCAxMGgxdjFoLTF6TTEyIDEwaDF2MWgtMXpNMTQgMTBoMXYxaC0xek0xNiAxMGgxdjFoLTF6TTE4IDEwaDF2MWgtMXpNMjAgMTBoMXYxaC0xek0yMiAxMGgxdjFoLTF6TTI0IDEwaDF2MWgtMXpNMjYgMTBoMXYxaC0xek0yNyAxMGgxdjFoLTF6TTI4IDEwaDF2MWgtMXpNMjkgMTBoMXYxaC0xek0zMCAxMGgxdjFoLTF6TTMxIDEwaDF2MWgtMXpNMzIgMTBoMXYxaC0xek0xNiAxMWgxdjFoLTF6TTE5IDExaDF2MWgtMXpNMjEgMTFoMXYxaC0xek0yMiAxMWgxdjFoLTF6TTIzIDExaDF2MWgtMXpNMjQgMTFoMXYxaC0xek00IDEyaDF2MWgtMXpNNiAxMmgxdjFoLTF6TTggMTJoMXYxaC0xek0xMCAxMmgxdjFoLTF6TTE1IDEyaDF2MWgtMXpNMTkgMTJoMXYxaC0xek0yMCAxMmgxdjFoLTF6TTIxIDEyaDF2MWgtMXpNMjMgMTJoMXYxaC0xek0yNCAxMmgxdjFoLTF6TTI4IDEyaDF2MWgtMXpNMzEgMTJoMXYxaC0xek02IDEzaDF2MWgtMXpNNyAxM2gxdjFoLTF6TTggMTNoMXYxaC0xek0xNCAxM2gxdjFoLTF6TTE3IDEzaDF2MWgtMXpNMjAgMTNoMXYxaC0xek0yNCAxM2gxdjFoLTF6TTI1IDEzaDF2MWgtMXpNMjYgMTNoMXYxaC0xek0yOSAxM2gxdjFoLTF6TTMyIDEzaDF2MWgtMXpNNyAxNGgxdjFoLTF6TTggMTRoMXYxaC0xek0xMCAxNGgxdjFoLTF6TTExIDE0aDF2MWgtMXpNMTMgMTRoMXYxaC0xek0xNSAxNGgxdjFoLTF6TTE4IDE0aDF2MWgtMXpNMzAgMTRoMXYxaC0xek0zMSAxNGgxdjFoLTF6TTMyIDE0aDF2MWgtMXpNNCAxNWgxdjFoLTF6TTkgMTVoMXYxaC0xek0xMiAxNWgxdjFoLTF6TTEzIDE1aDF2MWgtMXpNMTQgMTVoMXYxaC0xek0xNSAxNWgxdjFoLTF6TTE2IDE1aDF2MWgtMXpNMTcgMTVoMXYxaC0xek0xOCAxNWgxdjFoLTF6TTIwIDE1aDF2MWgtMXpNMjEgMTVoMXYxaC0xek0yMiAxNWgxdjFoLTF6TTIzIDE1aDF2MWgtMXpNMjggMTVoMXYxaC0xek0zMSAxNWgxdjFoLTF6TTYgMTZoMXYxaC0xek03IDE2aDF2MWgtMXpNOCAxNmgxdjFoLTF6TTkgMTZoMXYxaC0xek0xMCAxNmgxdjFoLTF6TTExIDE2aDF2MWgtMXpNMTIgMTZoMXYxaC0xek0xNCAxNmgxdjFoLTF6TTE2IDE2aDF2MWgtMXpNMTggMTZoMXYxaC0xek0xOSAxNmgxdjFoLTF6TTIwIDE2aDF2MWgtMXpNMjEgMTZoMXYxaC0xek0yMiAxNmgxdjFoLTF6TTI0IDE2aDF2MWgtMXpNMjUgMTZoMXYxaC0xek0yNiAxNmgxdjFoLTF6TTI5IDE2aDF2MWgtMXpNMzEgMTZoMXYxaC0xek0zMiAxNmgxdjFoLTF6TTQgMTdoMXYxaC0xek02IDE3aDF2MWgtMXpNOCAxN2gxdjFoLTF6TTExIDE3aDF2MWgtMXpNMTIgMTdoMXYxaC0xek0xNCAxN2gxdjFoLTF6TTE1IDE3aDF2MWgtMXpNMTYgMTdoMXYxaC0xek0xOCAxN2gxdjFoLTF6TTIwIDE3aDF2MWgtMXpNMjQgMTdoMXYxaC0xek0yNSAxN2gxdjFoLTF6TTI2IDE3aDF2MWgtMXpNMjcgMTdoMXYxaC0xek0yOSAxN2gxdjFoLTF6TTMyIDE3aDF2MWgtMXpNNSAxOGgxdjFoLTF6TTYgMThoMXYxaC0xek0xMCAxOGgxdjFoLTF6TTEzIDE4aDF2MWgtMXpNMTQgMThoMXYxaC0xek0xNSAxOGgxdjFoLTF6TTE2IDE4aDF2MWgtMXpNMTcgMThoMXYxaC0xek0yMCAxOGgxdjFoLTF6TTIxIDE4aDF2MWgtMXpNMjQgMThoMXYxaC0xek0yNSAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMjkgMThoMXYxaC0xek0zMSAxOGgxdjFoLTF6TTMyIDE4aDF2MWgtMXpNNSAxOWgxdjFoLTF6TTcgMTloMXYxaC0xek04IDE5aDF2MWgtMXpNMTEgMTloMXYxaC0xek0xMiAxOWgxdjFoLTF6TTEzIDE5aDF2MWgtMXpNMTYgMTloMXYxaC0xek0xOSAxOWgxdjFoLTF6TTIwIDE5aDF2MWgtMXpNMjEgMTloMXYxaC0xek0yMiAxOWgxdjFoLTF6TTI1IDE5aDF2MWgtMXpNMjYgMTloMXYxaC0xek0yOSAxOWgxdjFoLTF6TTMxIDE5aDF2MWgtMXpNNiAyMGgxdjFoLTF6TTggMjBoMXYxaC0xek05IDIwaDF2MWgtMXpNMTAgMjBoMXYxaC0xek0xMSAyMGgxdjFoLTF6TTEzIDIwaDF2MWgtMXpNMTQgMjBoMXYxaC0xek0yMCAyMGgxdjFoLTF6TTIxIDIwaDF2MWgtMXpNMjUgMjBoMXYxaC0xek0yNiAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNMjkgMjBoMXYxaC0xek0zMSAyMGgxdjFoLTF6TTMyIDIwaDF2MWgtMXpNNSAyMWgxdjFoLTF6TTEzIDIxaDF2MWgtMXpNMTQgMjFoMXYxaC0xek0xNSAyMWgxdjFoLTF6TTE3IDIxaDF2MWgtMXpNMjAgMjFoMXYxaC0xek0yMiAyMWgxdjFoLTF6TTI0IDIxaDF2MWgtMXpNMjYgMjFoMXYxaC0xek0yOSAyMWgxdjFoLTF6TTMwIDIxaDF2MWgtMXpNMzIgMjFoMXYxaC0xek00IDIyaDF2MWgtMXpNNyAyMmgxdjFoLTF6TTggMjJoMXYxaC0xek0xMCAyMmgxdjFoLTF6TTExIDIyaDF2MWgtMXpNMTUgMjJoMXYxaC0xek0xNiAyMmgxdjFoLTF6TTE4IDIyaDF2MWgtMXpNMjIgMjJoMXYxaC0xek0yNiAyMmgxdjFoLTF6TTI3IDIyaDF2MWgtMXpNMzEgMjJoMXYxaC0xek0zMiAyMmgxdjFoLTF6TTUgMjNoMXYxaC0xek02IDIzaDF2MWgtMXpNNyAyM2gxdjFoLTF6TTggMjNoMXYxaC0xek05IDIzaDF2MWgtMXpNMTEgMjNoMXYxaC0xek0xMyAyM2gxdjFoLTF6TTE0IDIzaDF2MWgtMXpNMTUgMjNoMXYxaC0xek0xNyAyM2gxdjFoLTF6TTE4IDIzaDF2MWgtMXpNMTkgMjNoMXYxaC0xek0yMCAyM2gxdjFoLTF6TTIxIDIzaDF2MWgtMXpNMjIgMjNoMXYxaC0xek0yNCAyM2gxdjFoLTF6TTI2IDIzaDF2MWgtMXpNMjkgMjNoMXYxaC0xek0zMSAyM2gxdjFoLTF6TTQgMjRoMXYxaC0xek02IDI0aDF2MWgtMXpNMTAgMjRoMXYxaC0xek0xMiAyNGgxdjFoLTF6TTE2IDI0aDF2MWgtMXpNMTggMjRoMXYxaC0xek0xOSAyNGgxdjFoLTF6TTIwIDI0aDF2MWgtMXpNMjEgMjRoMXYxaC0xek0yNCAyNGgxdjFoLTF6TTI1IDI0aDF2MWgtMXpNMjYgMjRoMXYxaC0xek0yNyAyNGgxdjFoLTF6TTI4IDI0aDF2MWgtMXpNMTIgMjVoMXYxaC0xek0xMyAyNWgxdjFoLTF6TTE0IDI1aDF2MWgtMXpNMTggMjVoMXYxaC0xek0yMCAyNWgxdjFoLTF6TTIzIDI1aDF2MWgtMXpNMjQgMjVoMXYxaC0xek0yOCAyNWgxdjFoLTF6TTMwIDI1aDF2MWgtMXpNMzEgMjVoMXYxaC0xek0zMiAyNWgxdjFoLTF6TTQgMjZoMXYxaC0xek01IDI2aDF2MWgtMXpNNiAyNmgxdjFoLTF6TTcgMjZoMXYxaC0xek04IDI2aDF2MWgtMXpNOSAyNmgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTUgMjZoMXYxaC0xek0xNiAyNmgxdjFoLTF6TTE3IDI2aDF2MWgtMXpNMjEgMjZoMXYxaC0xek0yMyAyNmgxdjFoLTF6TTI0IDI2aDF2MWgtMXpNMjYgMjZoMXYxaC0xek0yOCAyNmgxdjFoLTF6TTI5IDI2aDF2MWgtMXpNMzEgMjZoMXYxaC0xek0zMiAyNmgxdjFoLTF6TTQgMjdoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTEzIDI3aDF2MWgtMXpNMTYgMjdoMXYxaC0xek0xOSAyN2gxdjFoLTF6TTIxIDI3aDF2MWgtMXpNMjIgMjdoMXYxaC0xek0yNCAyN2gxdjFoLTF6TTI4IDI3aDF2MWgtMXpNMjkgMjdoMXYxaC0xek00IDI4aDF2MWgtMXpNNiAyOGgxdjFoLTF6TTcgMjhoMXYxaC0xek04IDI4aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xMiAyOGgxdjFoLTF6TTE0IDI4aDF2MWgtMXpNMTYgMjhoMXYxaC0xek0yMCAyOGgxdjFoLTF6TTIxIDI4aDF2MWgtMXpNMjQgMjhoMXYxaC0xek0yNSAyOGgxdjFoLTF6TTI2IDI4aDF2MWgtMXpNMjcgMjhoMXYxaC0xek0yOCAyOGgxdjFoLTF6TTMxIDI4aDF2MWgtMXpNMzIgMjhoMXYxaC0xek00IDI5aDF2MWgtMXpNNiAyOWgxdjFoLTF6TTcgMjloMXYxaC0xek04IDI5aDF2MWgtMXpNMTAgMjloMXYxaC0xek0xMyAyOWgxdjFoLTF6TTE1IDI5aDF2MWgtMXpNMTcgMjloMXYxaC0xek0yMCAyOWgxdjFoLTF6TTI4IDI5aDF2MWgtMXpNMzAgMjloMXYxaC0xek0zMSAyOWgxdjFoLTF6TTMyIDI5aDF2MWgtMXpNNCAzMGgxdjFoLTF6TTYgMzBoMXYxaC0xek03IDMwaDF2MWgtMXpNOCAzMGgxdjFoLTF6TTEwIDMwaDF2MWgtMXpNMTIgMzBoMXYxaC0xek0xNCAzMGgxdjFoLTF6TTIxIDMwaDF2MWgtMXpNMjQgMzBoMXYxaC0xek0yNSAzMGgxdjFoLTF6TTI3IDMwaDF2MWgtMXpNMjggMzBoMXYxaC0xek0yOSAzMGgxdjFoLTF6TTMyIDMwaDF2MWgtMXpNNCAzMWgxdjFoLTF6TTEwIDMxaDF2MWgtMXpNMTMgMzFoMXYxaC0xek0xNCAzMWgxdjFoLTF6TTE1IDMxaDF2MWgtMXpNMTYgMzFoMXYxaC0xek0xNyAzMWgxdjFoLTF6TTE4IDMxaDF2MWgtMXpNMjEgMzFoMXYxaC0xek0yMiAzMWgxdjFoLTF6TTIzIDMxaDF2MWgtMXpNMjQgMzFoMXYxaC0xek0yOCAzMWgxdjFoLTF6TTMxIDMxaDF2MWgtMXpNNCAzMmgxdjFoLTF6TTUgMzJoMXYxaC0xek02IDMyaDF2MWgtMXpNNyAzMmgxdjFoLTF6TTggMzJoMXYxaC0xek05IDMyaDF2MWgtMXpNMTAgMzJoMXYxaC0xek0xMiAzMmgxdjFoLTF6TTEzIDMyaDF2MWgtMXpNMTcgMzJoMXYxaC0xek0xOCAzMmgxdjFoLTF6TTIwIDMyaDF2MWgtMXpNMjEgMzJoMXYxaC0xek0yMyAzMmgxdjFoLTF6TTI0IDMyaDF2MWgtMXpNMjYgMzJoMXYxaC0xek0yNyAzMmgxdjFoLTF6TTI4IDMyaDF2MWgtMXpNMjkgMzJoMXYxaC0xek0zMSAzMmgxdjFoLTF6TTMyIDMyaDF2MWgtMXoiLz48L3N2Zz4=" width="120" height="120" alt="Scan to open Instagram @yoocamdoit"></a>
 </section>
 </div>
-<div class="archive-gap" aria-hidden="true" hidden></div>
 <section class="archive-view" id="archive" tabindex="-1" aria-label="Project archive" hidden>
   <div class="archive">
     <div class="archive-filters" role="group" aria-label="Filter by genre"></div>
@@ -643,10 +658,18 @@ previewButton.addEventListener('click', () => {
 });
 previewButton.hidden = false;
 
+let workVisible = false;
 const folders = [...document.querySelectorAll('.folder-view')];
 const projects = [...document.querySelectorAll('.detail')];
 const back = document.querySelector('.folder-back');
 const contact = document.querySelector('.contact-view');
+const masthead = document.querySelector('.masthead');
+function measureHeader() {
+  document.documentElement.style.setProperty('--header-height', Math.ceil(masthead.getBoundingClientRect().height) + 'px');
+}
+measureHeader();
+if (window.ResizeObserver) new ResizeObserver(measureHeader).observe(masthead);
+else window.addEventListener('resize', measureHeader);
 const navLinks = [...document.querySelectorAll('.site-nav a')];
 const archiveLink = navLinks.find(link => link.hash === '#archive');
 const scrollControls = document.querySelector('.scroll-controls');
@@ -667,7 +690,6 @@ scrollBottomButton.addEventListener('click', () => {
 const layout = document.querySelector('.folder-layout');
 const projectLists = [...document.querySelectorAll('.project-list')];
 
-const archiveGap = document.querySelector('.archive-gap');
 const archiveSection = document.querySelector('.archive-view');
 const archive = archiveSection.querySelector('.archive-results');
 const archiveFilters = archiveSection.querySelector('.archive-filters');
@@ -828,7 +850,6 @@ function renderArchive() {
 const landing = document.querySelector('.landing');
 const [landingFilm, victorFilm] = landing.querySelectorAll('video');
 let activeFilm = landingFilm;
-let workVisible = false;
 let framePending = false;
 
 function loadFilm(film) {
@@ -855,7 +876,7 @@ function syncViewport() {
   scrollControls.hidden = scrollLimit <= 2;
   scrollTopButton.disabled = window.scrollY <= 2;
   scrollBottomButton.disabled = scrollLimit - window.scrollY <= 2;
-  const inArchive = !archiveSection.hidden && archiveSection.getBoundingClientRect().top <= viewportHeight * .15;
+  const inArchive = !archiveSection.hidden && archiveSection.getBoundingClientRect().top <= masthead.offsetHeight + 3;
   const currentNav = !contact.hidden ? '#contact' : inArchive ? '#archive' : '#work';
   for (const link of navLinks) {
     if (link.hash === currentNav) link.setAttribute('aria-current', 'page');
@@ -925,7 +946,7 @@ function route(smoothArchive = false) {
   const showsWork = !folder && !isContact;
   landing.hidden = home.hidden = !showsWork;
   document.body.toggleAttribute('data-catalogue', showsWork);
-  archiveGap.hidden = archiveSection.hidden = !showsWork;
+  archiveSection.hidden = !showsWork;
   if (!showsWork) stopArchivePreview();
   if (showsWork && !archive.hasChildNodes()) renderArchive();
   if (!showsWork && previewOpen) stopPreviews();
@@ -971,6 +992,12 @@ document.querySelector('.skip').addEventListener('click', (event) => {
   event.preventDefault();
   document.querySelector('#main').focus();
   document.querySelector('#main').scrollIntoView();
+});
+navLinks.find(link => link.hash === '#work').addEventListener('click', event => {
+  if (location.hash === '#work' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    siteContent.scrollIntoView({behavior: scrollBehavior()});
+  }
 });
 archiveLink.addEventListener('click', event => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
