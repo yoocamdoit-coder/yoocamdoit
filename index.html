@@ -371,8 +371,10 @@ body[data-catalogue] .catalogue-screen { padding-top: var(--header-height, 86px)
     padding: 10px clamp(3px, calc(8vw - 22px), 12px);
   }
 }
-.home > .site-name { margin: 16px clamp(16px,3vw,45px); }
-.home { grid-template-rows: auto 1fr; }
+.home > .site-name { margin: 16px clamp(16px,3vw,45px) 0; }
+.home > .site-byline { margin: 5px clamp(16px,3vw,45px) 16px; grid-column: 1; }
+.home > .cover-toggle { grid-row: 3; top: 8px; }
+.home { grid-template-rows: auto auto 1fr; }
 .landing-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); border:1px solid #fff8; border-radius:50%; width:62px; height:62px; background:#0008; color:white; font-size:22px; cursor:pointer; }
 body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 </style>
@@ -1023,7 +1025,12 @@ function route(smoothArchive = false) {
   document.body.toggleAttribute('data-catalogue', showsWork);
   const brand = document.getElementById('site-name');
   const brandParent = showsWork ? home : masthead;
-  if (brand.parentElement !== brandParent) brandParent.prepend(brand);
+  const byline = document.querySelector('.site-byline');
+  if (brand.parentElement !== brandParent) {
+    brandParent.prepend(brand);
+    if (showsWork) brand.after(byline);
+    else masthead.append(byline);
+  }
   measureHeader();
   archiveSection.hidden = !showsWork;
   if (!showsWork) stopArchivePreview();
