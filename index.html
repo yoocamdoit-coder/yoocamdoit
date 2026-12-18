@@ -56,10 +56,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
 .folder-tile { display: block; min-width: 0; position: relative; isolation: isolate; overflow: hidden; background: #000; }
 .folder-tile::after { content: ""; position: absolute; inset: 0; background: #0005; pointer-events: none; }
 .folder-tile img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.folder-cover { position: relative; min-width: 0; }
+.folder-cover { position: relative; min-width: 0; overflow: hidden; contain: paint; background: #000; }
 .folder-cover > .folder-tile { position: absolute; inset: 0; }
-.cover-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.cover-preview { display: block; position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; opacity: 0; pointer-events: none; }
 .folder-cover.is-playing .cover-preview { opacity: 1; }
+.folder-cover.is-playing img { visibility: hidden; }
 .preview-blackout .folder-cover::after {
   content: ""; position: absolute; inset: 0; z-index: 3;
   background: #000; pointer-events: none;
@@ -208,7 +209,7 @@ body[data-catalogue] .catalogue-screen {
 body[data-catalogue] .masthead { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 body[data-catalogue] .folder-tile { background: transparent; }
-body[data-catalogue] .folder-locked { background: transparent; }
+body[data-catalogue] .folder-locked { background: #000; box-shadow: inset 0 1px 0 #393939; }
 body[data-catalogue] .folder-locked::after { content: none; }
 
 .scroll-cue {
@@ -420,10 +421,10 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <section class="home" tabindex="-1" aria-label="Work">
 <nav class="folder-grid" aria-label="Work folders">
   <div class="folder-cover">
-    <a class="folder-tile" href="#commercial"><img src="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
+    <a class="folder-tile" href="#commercial"><img src="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" disablepictureinpicture disableremoteplayback id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
   </div>
   <div class="folder-cover">
-    <a class="folder-tile" href="#personal"><img src="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
+    <a class="folder-tile" href="#personal"><img src="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" disablepictureinpicture disableremoteplayback id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
   </div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Commercial</span></div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Personal Work</span></div>
