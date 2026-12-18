@@ -674,6 +674,13 @@ previewButton.hidden = false;
 let workVisible = false;
 const folders = [...document.querySelectorAll('.folder-view')];
 const projects = [...document.querySelectorAll('.detail')];
+function projectLabel(project) {
+  return project.dataset.archiveTitle ?? project.querySelector('.project-artist')?.textContent.trim() ?? project.dataset.title;
+}
+for (const link of document.querySelectorAll('.project-list a')) {
+  const project = document.getElementById(link.hash.slice(1));
+  if (project) link.textContent = projectLabel(project);
+}
 const back = document.querySelector('.folder-back');
 const contact = document.querySelector('.contact-view');
 const masthead = document.querySelector('.masthead');
@@ -790,7 +797,7 @@ function archiveCard(project, genre) {
   thumb.loading = 'lazy';
   thumb.decoding = 'async';
   artist.className = 'archive-title';
-  artist.textContent = project.dataset.archiveTitle ?? project.querySelector('.project-artist')?.textContent.trim() ?? project.dataset.title;
+  artist.textContent = projectLabel(project);
   metadata.className = 'archive-meta';
   metadata.textContent = project.dataset.title + ' · ' + genre;
   media.append(thumb);
