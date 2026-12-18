@@ -386,9 +386,8 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<section class="landing" id="intro" aria-label="Selected films" tabindex="-1" hidden>
-  <video class="landing-film" poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
-  <video class="landing-film" poster="./media/victor-thumbnail.jpg" data-source="./media/victor.mp4" muted playsinline preload="auto" aria-label="Victor" hidden></video>
+<section class="landing" id="intro" aria-label="Featured film" tabindex="-1" hidden>
+  <video class="landing-film" loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
   <button type="button" class="landing-play" aria-label="Play video" hidden>▶</button>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
@@ -855,8 +854,7 @@ function renderArchive() {
 }
 
 const landing = document.querySelector('.landing');
-const [landingFilm, victorFilm] = landing.querySelectorAll('video');
-let activeFilm = landingFilm;
+const activeFilm = landing.querySelector('.landing-film');
 let framePending = false;
 
 const playButton = landing.querySelector('.landing-play');
@@ -887,7 +885,8 @@ function startFilm() {
     if (pendingFilm === film) pendingFilm = null;
   });
 }
-for (const film of [landingFilm, victorFilm]) {
+{
+  const film = activeFilm;
   film.addEventListener('playing', () => {
     if (film !== activeFilm || landing.hidden || document.hidden) return film.pause();
     clearTimeout(watchdog);
@@ -921,8 +920,9 @@ playButton.addEventListener('click', () => {
 });
 window.addEventListener('pageshow', syncViewport);
 window.addEventListener('orientationchange', () => setTimeout(() => {
-  for (const film of [landingFilm, victorFilm]) {
-    if (!film.src || film.dataset.fallback || film.dataset.variant === variant()) continue;
+  {
+    const film = activeFilm;
+    if (!film.src || film.dataset.fallback || film.dataset.variant === variant()) return;
     const position = film.currentTime;
     if (pendingFilm === film) pendingFilm = null;
     film.removeAttribute('src');
@@ -932,20 +932,6 @@ window.addEventListener('orientationchange', () => setTimeout(() => {
   syncViewport();
 }, 350));
 
-landingFilm.addEventListener('timeupdate', () => {
-  if (landingFilm.duration - landingFilm.currentTime <= 4 && landingFilm.currentTime > 0) loadFilm(victorFilm);
-});
-function showLandingFilm(film) {
-  loadFilm(film);
-  if (film.ended) film.currentTime = 0;
-  activeFilm.hidden = true;
-  playButton.hidden = true;
-  activeFilm = film;
-  activeFilm.hidden = false;
-  syncViewport();
-}
-landingFilm.addEventListener('ended', () => showLandingFilm(victorFilm));
-victorFilm.addEventListener('ended', () => showLandingFilm(landingFilm));
 
 function syncViewport() {
   const viewportHeight = window.innerHeight;
