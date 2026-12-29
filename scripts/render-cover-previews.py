@@ -40,5 +40,28 @@ def main():
                     shutil.copyfileobj(src, dst, 1024 * 1024)
                 print(name, (args.media / name).stat().st_size)
 
+    # Keep the HQ project files intact. Only regenerate silent previews and
+    # the alternate small streams used for hover or constrained connections.
+    for name in sorted(FILMS):
+        preview = name.endswith('-preview')
+        intro = name in ('run-alone-hd', 'run-alone-portrait')
+        source = args.media / (name + '.mp4')
+        output = source if intro or preview else args.media / (name + '-lite.mp4')
+        temp_file = output.with_suffix('.tmp.mp4')
+        rate = 4100 if intro else 1850 if preview else 850
+        vf = 'setsar=1' if intro else 'scale=-2:540:flags=lanczos,setsar=1'
+        audio = ['-an'] if intro or preview else ['-c:a', 'aac', '-b:a', '96k']
+        subprocess.run([
+            'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-threads', '3',
+            '-i', str(source), '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1',
+            '-filter_threads', '2', '-vf', vf, '-c:v', 'libx264', '-threads', '4',
+            '-preset', 'veryfast', '-crf', '18' if intro else '21', '-pix_fmt', 'yuv420p',
+            '-maxrate', f'{rate}k', '-bufsize', f'{rate}k', '-g', '48',
+            '-x264-params', 'vbv-init=0.35', *audio, '-movflags', '+faststart',
+            str(temp_file)
+        ], check=True)
+        temp_file.replace(output)
+        print(output.name, output.stat().st_size, flush=True)
+
 if __name__ == '__main__':
     main()
