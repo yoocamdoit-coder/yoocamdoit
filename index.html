@@ -982,8 +982,7 @@ function promptPlay(film) {
 }
 let pageAway = document.hidden;
 function introActive() {
-  return !pageAway && !landing.hidden && !document.hidden && !previewMedia &&
-    (!previewOpen || siteContent.getBoundingClientRect().top > 0);
+  return !pageAway && !landing.hidden && !document.hidden;
 }
 function startFilm() {
   const film = activeFilm;
