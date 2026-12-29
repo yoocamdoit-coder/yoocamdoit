@@ -413,7 +413,24 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <section class="landing" id="intro" aria-label="Featured film" tabindex="-1" hidden>
-  <video class="landing-film" autoplay loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
+  <video class="landing-film" autoplay loop poster="data:image/webp;base64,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" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
+<script>
+function variant() {
+  if (matchMedia('(max-aspect-ratio: 9/16)').matches) return 'portrait';
+  return matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 'hd' : 'original';
+}
+function loadFilm(film, type = variant()) {
+  if (film.hasAttribute('src')) return;
+  film.muted = film.defaultMuted = film.playsInline = true;
+  film.dataset.variant = type;
+  film.src = type === 'original' ? film.dataset.source : film.dataset.source.replace('.mp4', '-' + type + '.mp4');
+}
+if (!document.hidden && (!location.hash || performance.getEntriesByType('navigation')[0]?.type === 'reload')) {
+  const intro = document.getElementById('intro');
+  intro.hidden = false;
+  loadFilm(intro.querySelector('video'));
+}
+</script>
   <button type="button" class="landing-play" aria-label="Play video" hidden>▶</button>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
@@ -431,10 +448,10 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <section class="home" tabindex="-1" aria-label="Work">
 <nav class="folder-grid" aria-label="Work folders">
   <div class="folder-cover">
-    <a class="folder-tile" href="#commercial"><img fetchpriority="low" src="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
+    <a class="folder-tile" href="#commercial"><img fetchpriority="low" data-cover="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
   </div>
   <div class="folder-cover">
-    <a class="folder-tile" href="#personal"><img fetchpriority="low" src="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
+    <a class="folder-tile" href="#personal"><img fetchpriority="low" data-cover="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
   </div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Commercial</span></div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Personal Work</span></div>
@@ -636,7 +653,14 @@ const siteContent = document.querySelector('.site-content');
 
 const previewButton = home.querySelector('.cover-toggle');
 const previews = [...home.querySelectorAll('.cover-preview')];
+function showCovers() {
+  for (const image of document.querySelectorAll('img[data-cover]')) {
+    image.src = image.dataset.cover;
+    image.removeAttribute('data-cover');
+  }
+}
 function primeCovers() {
+  showCovers();
   if (document.hidden || home.hidden) return;
   for (const video of previews) {
     if (video.preload !== 'auto') video.preload = 'auto';
@@ -947,20 +971,12 @@ function renderArchive() {
 
 const landing = document.querySelector('.landing');
 const activeFilm = landing.querySelector('.landing-film');
+activeFilm.addEventListener('playing', showCovers, {once:true});
+if (activeFilm.readyState >= 3) showCovers();
 let framePending = false;
 
 const playButton = landing.querySelector('.landing-play');
 let pendingFilm, watchdog;
-function variant() {
-  if (matchMedia('(max-aspect-ratio: 9/16)').matches) return 'portrait';
-  return matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 'hd' : 'original';
-}
-function loadFilm(film, type = variant()) {
-  if (film.hasAttribute('src')) return;
-  film.muted = film.defaultMuted = film.playsInline = true;
-  film.dataset.variant = type;
-  film.src = type === 'original' ? film.dataset.source : film.dataset.source.replace('.mp4', '-' + type + '.mp4');
-}
 function promptPlay(film) {
   if (film === activeFilm && !landing.hidden && !document.hidden && film.paused) playButton.hidden = false;
 }
@@ -1130,6 +1146,7 @@ function syncViewport() {
   let controlsOpacity = 1;
   if (!landing.hidden) {
     const workTop = siteContent.getBoundingClientRect().top;
+    if (workTop < viewportHeight || !playButton.hidden) showCovers();
     const height = landing.offsetHeight;
     const reveal = Math.min(1, Math.max(0, (height - workTop) / height));
     landing.style.setProperty('--film-opacity', (1 - .48 * reveal).toFixed(3));
