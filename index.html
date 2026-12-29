@@ -666,6 +666,7 @@ for (const video of previews) {
   video.addEventListener('playing', () => {
     if (!previewOpen || document.hidden || home.hidden) return video.pause();
     video.closest('.folder-cover').classList.add('is-playing');
+    primeStillQueue();
   });
 }
 function startPreviews() {
@@ -683,6 +684,7 @@ function startPreviews() {
       if (previews.every(v => v.paused)) {
         previewOpen = false;
         setPreviewButton(false);
+        prepareGalleries();
       }
     });
   }
@@ -783,11 +785,27 @@ function loadStills(entry, priority = 'high') {
     }
   }
 }
+function primeStillQueue() {
+  if (previewOpen && previews.every(v => v.buffered.length && v.buffered.end(0) - v.currentTime >= 1.5)) prepareGalleries();
+}
+for (const preview of previews) preview.addEventListener('progress', primeStillQueue);
 let galleriesStarted = false;
 function prepareGalleries() {
   if (galleriesStarted || navigator.connection?.saveData || document.hidden) return;
   galleriesStarted = true;
-  for (const entry of projects) loadStills(entry, 'low');
+  const queue = [...stillsByProject.values()].flat();
+  function next() {
+    while (queue.length) {
+      const image = queue.shift();
+      if (image.hasAttribute('src') || !image.closest('.detail').hidden) continue;
+      image.addEventListener('load', next, {once:true});
+      image.addEventListener('error', next, {once:true});
+      image.src = image.dataset.still;
+      break;
+    }
+  }
+  next();
+  next();
 }
 window.addEventListener('online', () => {
   for (const entry of projects) if (!entry.hidden) loadStills(entry);
@@ -1131,7 +1149,7 @@ function syncViewport() {
   const workBounds = home.getBoundingClientRect();
   const isWorkVisible = !pageAway && !home.hidden && !document.hidden
     && workBounds.bottom > 0 && workBounds.top < viewportHeight + 1 && siteContent.getBoundingClientRect().top < landing.offsetHeight - 1;
-  if (isWorkVisible || inArchive) prepareGalleries();
+  if (inArchive || (isWorkVisible && previewsStopped)) prepareGalleries();
   if (isWorkVisible !== workVisible) {
     workVisible = isWorkVisible;
     if (workVisible && previews.some(v => v.paused)) { startPreviews(); queueViewportSync(); }
