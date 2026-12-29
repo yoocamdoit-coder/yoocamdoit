@@ -1104,30 +1104,44 @@ document.addEventListener('pointerdown', primeLink, {passive:true});
 document.addEventListener('pointerover', event => {
   if (event.pointerType === 'mouse' && event.target.closest?.('.folder-tile, .project-list a, .archive-grid a')) primeLink(event);
 }, {passive:true});
+let visiblePlayer = null;
+let playerBlurred = false;
 function warmVisiblePlayer() {
-  let best = null, coverage = 0;
-  if (!pageAway && !document.hidden && !layout.hidden) {
+  let best = null, nearby = null, coverage = 0;
+  if (!pageAway && !playerBlurred && !document.hidden && !layout.hidden) {
     for (const video of players) {
       if (video.closest('.detail').hidden) continue;
-      if (!video.paused && !video.ended) { best = video; break; }
+      if (document.fullscreenElement === video || video.webkitDisplayingFullscreen) {
+        best = video;
+        break;
+      }
       const rect = video.getBoundingClientRect();
       const pixels = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
-      if (pixels > coverage) { best = video; coverage = pixels; }
-      else if (!best && rect.top >= innerHeight && rect.top < innerHeight * 1.45) best = video;
+      if (pixels > coverage && pixels >= Math.min(innerHeight, rect.height) * .2) {
+        best = video;
+        coverage = pixels;
+      }
+      if (!nearby && rect.top > 0 && rect.top < innerHeight * 1.6) nearby = video;
     }
   }
-  if (best === warmPlayer) return;
-  if (warmPlayer && warmPlayer.paused) {
-    warmPlayer.preload = 'none';
-    if (warmPlayer.networkState === 2 && !warmPlayer.currentTime && !warmPlayer.closest('.detail').hidden) {
-      warmPlayer.load();
+  const next = best || nearby;
+  if (warmPlayer !== next) {
+    if (warmPlayer) warmPlayer.preload = 'none';
+    warmPlayer = next;
+    if (next) {
+      next.preload = 'auto';
+      if (!next.hasAttribute('src')) next.src = next.dataset.source;
     }
   }
-  warmPlayer = best;
-  if (best) {
-    best.preload = 'auto';
-    if (!best.hasAttribute('src')) best.src = best.dataset.source;
-  }
+  // Only start on entry so controls and Space can keep a film paused.
+  if (visiblePlayer === best) return;
+  if (visiblePlayer) visiblePlayer.pause();
+  visiblePlayer = best;
+  if (!best) return;
+  best.muted = true;
+  best.play().catch(() => {
+    if (visiblePlayer === best && best.paused) best.controls = true;
+  });
 }
 function syncViewport() {
   warmVisiblePlayer();
@@ -1209,11 +1223,12 @@ document.addEventListener('webkitvisibilitychange', () => {
 });
 window.addEventListener('pagehide', suspendMedia);
 window.addEventListener('blur', () => {
+  playerBlurred = true;
   for (const player of players) player.pause();
   if (document.hidden) suspendMedia();
 });
 document.addEventListener('freeze', suspendMedia);
-window.addEventListener('focus', restorePage);
+window.addEventListener('focus', () => { playerBlurred = false; restorePage(); });
 window.addEventListener('pageshow', restorePage);
 document.addEventListener('resume', restorePage);
 // Some embedded webviews return without firing focus.
@@ -1245,6 +1260,7 @@ function route(smoothArchive = false) {
   const folder = folders.find(section => section.id === (directProject?.dataset.folder ?? requested));
   const entries = focusedFilm ? [focusedFilm] : projects.filter(project => project.dataset.folder === folder?.id);
   if (initialized && (lastFolder !== folder || lastFilm !== focusedFilm)) {
+    visiblePlayer = null;
     for (const entry of projects) {
       entry.querySelector('video')?.pause();
     }
@@ -1330,8 +1346,10 @@ for (const entry of projects) {
   const video = entry.querySelector('video');
   if (!video) continue;
   video.addEventListener('play', () => {
-    for (const other of projects) if (other !== entry) other.querySelector('video')?.pause();
-    warmVisiblePlayer();
+    if (video.paused) return;
+    if (playerBlurred || pageAway || document.hidden || entry.hidden) return video.pause();
+    for (const other of players) if (other !== video) other.pause();
+    visiblePlayer = video;
   });
 }
 // Space controls the film occupying the most screen area.
