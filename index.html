@@ -813,23 +813,24 @@ function primeStillQueue() {
   if (previewOpen && previews.every(v => v.buffered.length && v.buffered.end(0) - v.currentTime >= 1.5)) prepareGalleries();
 }
 for (const preview of previews) preview.addEventListener('progress', primeStillQueue);
-let galleriesStarted = false;
+const galleryQueue = [...stillsByProject.values()].flat();
+let galleryPending = 0;
 function prepareGalleries() {
-  if (galleriesStarted || navigator.connection?.saveData || document.hidden) return;
-  galleriesStarted = true;
-  const queue = [...stillsByProject.values()].flat();
-  function next() {
-    while (queue.length) {
-      const image = queue.shift();
-      if (image.hasAttribute('src') || !image.closest('.detail').hidden) continue;
-      image.addEventListener('load', next, {once:true});
-      image.addEventListener('error', next, {once:true});
-      image.src = image.dataset.still;
-      break;
-    }
+  if (home.hidden || navigator.connection?.saveData || document.hidden) return;
+  while (galleryPending < 2 && galleryQueue.length) {
+    const image = galleryQueue.shift();
+    if (image.hasAttribute('src')) continue;
+    galleryPending++;
+    const done = () => {
+      image.removeEventListener('load', done);
+      image.removeEventListener('error', done);
+      galleryPending--;
+      prepareGalleries();
+    };
+    image.addEventListener('load', done);
+    image.addEventListener('error', done);
+    image.src = image.dataset.still;
   }
-  next();
-  next();
 }
 window.addEventListener('online', () => {
   for (const entry of projects) if (!entry.hidden) loadStills(entry);
@@ -971,8 +972,7 @@ function renderArchive() {
 
 const landing = document.querySelector('.landing');
 const activeFilm = landing.querySelector('.landing-film');
-activeFilm.addEventListener('playing', showCovers, {once:true});
-if (activeFilm.readyState >= 3) showCovers();
+
 let framePending = false;
 
 const playButton = landing.querySelector('.landing-play');
@@ -1040,7 +1040,9 @@ playButton.addEventListener('click', () => {
 activeFilm.addEventListener('progress', () => {
   if (navigator.connection?.saveData || activeFilm.paused || home.hidden || document.hidden ||
       siteContent.getBoundingClientRect().top <= 0 || !activeFilm.buffered.length) return;
-  if (activeFilm.buffered.end(0) - activeFilm.currentTime > 5) primeCovers();
+  const ahead = activeFilm.buffered.end(0) - activeFilm.currentTime;
+  if (ahead > 1.5) showCovers();
+  if (ahead > 5) primeCovers();
 });
 
 window.addEventListener('orientationchange', () => setTimeout(() => {
@@ -1088,8 +1090,10 @@ function primeLink(event) {
   const key = link.hash.slice(1).replace(/^film\//, '');
   const target = projects.find(p => p.id === key || p.dataset.folder === key);
   if (!target) return;
-  loadStills(target);
-  if (event.type === 'pointerover' && key === target.id) return;
+  if (event.type === 'pointerover') {
+    loadStills(target, 'low');
+    return;
+  }
   const player = target.querySelector('video');
   if (players.some(v => !v.paused)) return;
   player.preload = 'auto';
@@ -1130,6 +1134,7 @@ function warmVisiblePlayer() {
     warmPlayer = next;
     if (next) {
       next.preload = 'auto';
+      loadStills(next.closest('.detail'), 'low');
       if (!next.hasAttribute('src')) next.src = next.dataset.source;
     }
   }
@@ -1329,7 +1334,7 @@ function route(smoothArchive = false) {
   if (target && entries.length) {
     const selected = directProject ?? entries[0];
     loadStills(selected);
-    for (const entry of entries) if (entry !== selected) loadStills(entry, 'low');
+
   }
   if (isArchive) prepareGalleries();
   const focusTarget = isArchive ? archiveSection
