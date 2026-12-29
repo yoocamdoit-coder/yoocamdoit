@@ -1104,6 +1104,7 @@ document.addEventListener('pointerdown', primeLink, {passive:true});
 document.addEventListener('pointerover', event => {
   if (event.pointerType === 'mouse' && event.target.closest?.('.folder-tile, .project-list a, .archive-grid a')) primeLink(event);
 }, {passive:true});
+let soundEnabled = true;
 let visiblePlayer = null;
 let playerBlurred = false;
 function warmVisiblePlayer() {
@@ -1138,9 +1139,12 @@ function warmVisiblePlayer() {
   if (visiblePlayer) visiblePlayer.pause();
   visiblePlayer = best;
   if (!best) return;
-  best.muted = true;
-  best.play().catch(() => {
-    if (visiblePlayer === best && best.paused) best.controls = true;
+  best.muted = !soundEnabled;
+  best.play().catch(error => {
+    if (error.name !== 'NotAllowedError' || best.muted || visiblePlayer !== best ||
+        document.hidden || pageAway || playerBlurred || !best.paused) return;
+    best.muted = true;
+    best.play().catch(() => { best.controls = true; });
   });
 }
 function syncViewport() {
@@ -1345,6 +1349,11 @@ function route(smoothArchive = false) {
 for (const entry of projects) {
   const video = entry.querySelector('video');
   if (!video) continue;
+  video.addEventListener('volumechange', () => {
+    if (visiblePlayer === video && !video.paused && navigator.userActivation?.isActive) {
+      soundEnabled = !video.muted;
+    }
+  });
   video.addEventListener('play', () => {
     if (video.paused) return;
     if (playerBlurred || pageAway || document.hidden || entry.hidden) return video.pause();
