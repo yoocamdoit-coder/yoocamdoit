@@ -61,10 +61,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #dad7be; outline-offs
 .cover-preview { display: block; position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; opacity: 0; pointer-events: none; }
 .folder-cover.is-playing .cover-preview { opacity: 1; }
 .folder-cover.is-playing img { visibility: hidden; }
-.preview-blackout .folder-cover::after {
-  content: ""; position: absolute; inset: 0; z-index: 3;
-  background: #000; pointer-events: none;
-}
+
 .cover-toggle {
   display: grid; place-items: center; position: absolute; left: 50%; top: 8px; z-index: 2;
   transform: translateX(-50%); width: 44px; height: 44px; padding: 0;
@@ -416,7 +413,7 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <section class="landing" id="intro" aria-label="Featured film" tabindex="-1" hidden>
-  <video class="landing-film" loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
+  <video class="landing-film" autoplay loop poster="./media/run-alone-thumbnail.jpg" data-source="./media/run-alone.mp4" muted playsinline preload="auto" aria-label="Run Alone, But Never Alone"></video>
   <button type="button" class="landing-play" aria-label="Play video" hidden>▶</button>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
@@ -434,10 +431,10 @@ body[data-catalogue] .site-nav { grid-column: 1 / -1; justify-self: center; }
 <section class="home" tabindex="-1" aria-label="Work">
 <nav class="folder-grid" aria-label="Work folders">
   <div class="folder-cover">
-    <a class="folder-tile" href="#commercial"><img fetchpriority="low" src="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" disablepictureinpicture disableremoteplayback id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
+    <a class="folder-tile" href="#commercial"><img fetchpriority="low" src="./media/run-alone-still-3.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="commercial-preview" data-preview="./media/commercial-preview.mp4?v=athlete-to-back" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Commercial</span></a>
   </div>
   <div class="folder-cover">
-    <a class="folder-tile" href="#personal"><img fetchpriority="low" src="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" disablepictureinpicture disableremoteplayback id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
+    <a class="folder-tile" href="#personal"><img fetchpriority="low" src="./media/victor-still-4.webp" alt="" decoding="async"><video class="cover-preview" loop disablepictureinpicture disableremoteplayback id="personal-preview" data-preview="./media/personal-preview.mp4?v=overhead" muted playsinline preload="none" aria-hidden="true"></video><span class="folder-label"><time datetime="2026">2026</time>Personal Work</span></a>
   </div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Commercial</span></div>
   <div class="folder-tile folder-locked" aria-disabled="true"><span class="folder-label"><time datetime="2027">2027</time>Personal Work</span></div>
@@ -639,35 +636,6 @@ const siteContent = document.querySelector('.site-content');
 
 const previewButton = home.querySelector('.cover-toggle');
 const previews = [...home.querySelectorAll('.cover-preview')];
-// Wait only for automatic starts. Native controls and Space stay synchronous.
-function ahead(video) {
-  for (let i = 0; i < video.buffered.length; i++) {
-    if (video.buffered.start(i) <= video.currentTime + .05 && video.buffered.end(i) > video.currentTime)
-      return video.buffered.end(i) - video.currentTime;
-  }
-  return 0;
-}
-const starters = new WeakMap();
-function cancelStart(video) {
-  starters.get(video)?.();
-}
-function whenBuffered(video, seconds, timeout, start) {
-  cancelStart(video);
-  const events = ['loadeddata','canplay','progress'];
-  function cancel() {
-    clearTimeout(timer);
-    events.forEach(name => video.removeEventListener(name, check));
-    starters.delete(video);
-  }
-  function run() { cancel(); start(); }
-  function check() {
-    if (video.readyState >= 2 && ahead(video) >= seconds) run();
-  }
-  const timer = setTimeout(run, timeout);
-  starters.set(video, cancel);
-  events.forEach(name => video.addEventListener(name, check));
-  check();
-}
 function primeCovers() {
   if (document.hidden || home.hidden) return;
   for (const video of previews) {
@@ -675,73 +643,57 @@ function primeCovers() {
     if (!video.hasAttribute('src')) video.src = video.dataset.preview;
   }
 }
-const pendingPreviews = new Set();
 let previewOpen = false;
+let previewsStopped = false;
+let workVisible = false;
 let playAttempt = 0;
-let blackoutTimer;
 
 function setPreviewButton(playing) {
   previewButton.toggleAttribute('data-playing', playing);
   previewButton.setAttribute('aria-label', playing ? 'Stop cover previews' : 'Play cover previews');
   previewButton.title = previewButton.getAttribute('aria-label');
 }
-
 function stopPreviews() {
   ++playAttempt;
-  clearTimeout(blackoutTimer);
   previewOpen = false;
-  pendingPreviews.clear();
   for (const video of previews) {
-    cancelStart(video);
     video.pause();
-    if (video.readyState > 0) video.currentTime = 0;
     video.closest('.folder-cover').classList.remove('is-playing');
   }
-  home.classList.remove('preview-blackout');
   setPreviewButton(false);
-  queueViewportSync();
 }
-
 for (const video of previews) {
-  const cover = video.closest('.folder-cover');
   video.addEventListener('playing', () => {
-    if (previewOpen && pendingPreviews.has(video)) cover.classList.add('is-playing');
-  });
-  video.addEventListener('ended', () => {
-    if (!pendingPreviews.delete(video) || pendingPreviews.size) return;
-    home.classList.add('preview-blackout');
-    blackoutTimer = setTimeout(stopPreviews, 450);
-  });
-  video.addEventListener('error', () => {
-    if (previewOpen) stopPreviews();
+    if (!previewOpen || document.hidden || home.hidden) return video.pause();
+    video.closest('.folder-cover').classList.add('is-playing');
   });
 }
-function startPreviews(manual = false) {
+function startPreviews() {
+  if (home.hidden || document.hidden || previewsStopped) return;
   primeCovers();
   const attempt = ++playAttempt;
   previewOpen = true;
-  for (const video of previews) pendingPreviews.add(video);
   setPreviewButton(true);
   for (const video of previews) {
-    video.muted = true;
-    const play = () => {
-      if (attempt !== playAttempt || !previewOpen) return;
-      video.play().catch(() => {
-        if (attempt === playAttempt) stopPreviews();
-      });
-    };
-    if (manual) play();
-    else whenBuffered(video, .6, 1000, play);
+    video.muted = video.defaultMuted = video.playsInline = true;
+    if (!video.paused) continue;
+    video.play().catch(() => {
+      if (attempt !== playAttempt) return;
+      video.closest('.folder-cover').classList.remove('is-playing');
+      if (previews.every(v => v.paused)) {
+        previewOpen = false;
+        setPreviewButton(false);
+      }
+    });
   }
 }
-
 previewButton.addEventListener('click', () => {
-  if (previewOpen) stopPreviews();
-  else startPreviews(true);
+  previewsStopped = previewOpen;
+  if (previewsStopped) stopPreviews();
+  else startPreviews();
+  queueViewportSync();
 });
 previewButton.hidden = false;
-
-let workVisible = false;
 const folders = [...document.querySelectorAll('.folder-view')];
 const projects = [...document.querySelectorAll('.detail')];
 function projectLabel(project) {
@@ -795,7 +747,7 @@ for (const project of projects) {
 // Hidden players and the archive should not compete with the intro for bandwidth.
 function revealPoster(element) {
   if (element.tagName === 'VIDEO') {
-    element.poster = element.dataset.poster;
+    if (!element.readyState) element.poster = element.dataset.poster;
   }
   else element.src = element.dataset.poster;
 }
@@ -836,16 +788,13 @@ archivePreview.playsInline = true;
 archivePreview.preload = 'auto';
 archivePreview.setAttribute('aria-hidden', 'true');
 let previewMedia = null;
-let archivePreviewTimer;
 let archivePreviewAttempt = 0;
 
 function stopArchivePreview() {
-  clearTimeout(archivePreviewTimer);
   if (!previewMedia) return;
   ++archivePreviewAttempt;
   previewMedia.removeAttribute('data-playing');
   previewMedia = null;
-  cancelStart(archivePreview);
   archivePreview.pause();
   archivePreview.removeAttribute('src');
   archivePreview.load();
@@ -857,17 +806,12 @@ function startArchivePreview(media, source) {
   stopArchivePreview();
   previewMedia = media;
   const attempt = ++archivePreviewAttempt;
-  archivePreviewTimer = setTimeout(() => {
-    media.append(archivePreview);
-    queueViewportSync();
-    archivePreview.src = source + '#t=0,10';
-    whenBuffered(archivePreview, .45, 900, () => {
-      if (attempt !== archivePreviewAttempt) return;
-      archivePreview.play().catch(() => {
-        if (attempt === archivePreviewAttempt) stopArchivePreview();
-      });
-    });
-  }, 90);
+  media.append(archivePreview);
+  queueViewportSync();
+  archivePreview.src = source + '#t=0,10';
+  archivePreview.play().catch(() => {
+    if (attempt === archivePreviewAttempt) stopArchivePreview();
+  });
 }
 
 archivePreview.addEventListener('playing', () => {
@@ -989,23 +933,20 @@ function loadFilm(film, type = variant()) {
   film.src = type === 'original' ? film.dataset.source : film.dataset.source.replace('.mp4', '-' + type + '.mp4');
 }
 function promptPlay(film) {
-  if (film === activeFilm && !landing.hidden && !document.hidden) playButton.hidden = false;
+  if (film === activeFilm && !landing.hidden && !document.hidden && film.paused) playButton.hidden = false;
 }
 let pageAway = document.hidden;
 function introActive() {
-  return !pageAway && !landing.hidden && !document.hidden &&
-    (siteContent.getBoundingClientRect().top > 0 || (!previewOpen && !previewMedia));
+  return !pageAway && !landing.hidden && !document.hidden && !previewMedia &&
+    (!previewOpen || siteContent.getBoundingClientRect().top > 0);
 }
-function startFilm(manual = false) {
+function startFilm() {
   const film = activeFilm;
-  if (!introActive() || pendingFilm === film || !playButton.hidden || starters.has(film)) return;
+  if (!introActive() || pendingFilm === film || !playButton.hidden) return;
   loadFilm(film);
   if (!film.paused) return;
   film.muted = true;
-  if (!manual && film.currentTime === 0 && ahead(film) < .85) {
-    whenBuffered(film, .85, 1250, () => startFilm(true));
-    return;
-  }
+
   pendingFilm = film;
   clearTimeout(watchdog);
   watchdog = setTimeout(() => { if (film.readyState < 3 || film.paused) promptPlay(film); }, 8000);
@@ -1048,17 +989,15 @@ function startFilm(manual = false) {
 playButton.addEventListener('click', () => {
   playButton.hidden = true;
   pendingFilm = null;
-  cancelStart(activeFilm);
   if (activeFilm.error) activeFilm.load();
-  startFilm(true);
+  startFilm();
 });
-function warmCoversAfterIntro() {
-  if (!workVisible && !navigator.connection?.saveData && !landing.hidden &&
-      !document.hidden && !activeFilm.paused && ahead(activeFilm) >= 2.5 &&
-      siteContent.getBoundingClientRect().top > 0) primeCovers();
-}
-activeFilm.addEventListener('progress', warmCoversAfterIntro);
-activeFilm.addEventListener('playing', warmCoversAfterIntro);
+// Only warm off-screen covers when the intro has a head start.
+activeFilm.addEventListener('progress', () => {
+  if (navigator.connection?.saveData || activeFilm.paused || home.hidden || document.hidden ||
+      siteContent.getBoundingClientRect().top <= 0 || !activeFilm.buffered.length) return;
+  if (activeFilm.buffered.end(0) - activeFilm.currentTime > 5) primeCovers();
+});
 
 window.addEventListener('orientationchange', () => setTimeout(() => {
   {
@@ -1103,15 +1042,19 @@ function primeLink(event) {
   if (!link || pageAway || document.hidden || navigator.connection?.saveData) return;
   const key = link.hash.slice(1).replace(/^film\//, '');
   const target = projects.find(p => p.id === key || p.dataset.folder === key);
-  if (!target || (key !== 'commercial' && key !== 'personal' && event.type === 'pointerover')) return;
+  if (!target) return;
   const player = target.querySelector('video');
   if (players.some(v => !v.paused)) return;
   player.preload = 'auto';
-  if (!player.hasAttribute('src')) player.src = player.dataset.source;
+  if (!player.hasAttribute('src')) {
+    player.src = player.dataset.source;
+    if (+player.dataset.resume > 0) player.currentTime = +player.dataset.resume;
+    delete player.dataset.resume;
+  }
 }
 document.addEventListener('pointerdown', primeLink, {passive:true});
 document.addEventListener('pointerover', event => {
-  if (event.pointerType === 'mouse' && event.target.closest?.('.folder-tile')) primeLink(event);
+  if (event.pointerType === 'mouse' && event.target.closest?.('.folder-tile, .project-list a')) primeLink(event);
 }, {passive:true});
 function warmVisiblePlayer() {
   let best = null, coverage = 0;
@@ -1126,7 +1069,12 @@ function warmVisiblePlayer() {
     }
   }
   if (best === warmPlayer) return;
-  if (warmPlayer && warmPlayer.paused) warmPlayer.preload = 'none';
+  if (warmPlayer && warmPlayer.paused) {
+    warmPlayer.preload = 'none';
+    if (warmPlayer.networkState === 2 && !warmPlayer.currentTime && !warmPlayer.closest('.detail').hidden) {
+      warmPlayer.load();
+    }
+  }
   warmPlayer = best;
   if (best) {
     best.preload = 'auto';
@@ -1163,16 +1111,15 @@ function syncViewport() {
     startFilm();
   } else {
     clearTimeout(watchdog);
-    cancelStart(activeFilm);
     activeFilm.pause();
   }
 
   const workBounds = home.getBoundingClientRect();
   const isWorkVisible = !pageAway && !home.hidden && !document.hidden
-    && workBounds.bottom > 0 && workBounds.top < viewportHeight * .85;
+    && workBounds.bottom > 0 && workBounds.top < viewportHeight + 1 && siteContent.getBoundingClientRect().top < landing.offsetHeight - 1;
   if (isWorkVisible !== workVisible) {
     workVisible = isWorkVisible;
-    if (workVisible && !previewOpen) { startPreviews(); queueViewportSync(); }
+    if (workVisible && previews.some(v => v.paused)) { startPreviews(); queueViewportSync(); }
     else if (!workVisible && previewOpen) stopPreviews();
   }
 }
@@ -1193,7 +1140,6 @@ function suspendMedia() {
   pageAway = true;
   clearTimeout(watchdog);
   for (const video of [activeFilm, archivePreview, ...previews, ...players]) {
-    cancelStart(video);
     video.pause();
   }
   stopArchivePreview();
@@ -1203,6 +1149,7 @@ function suspendMedia() {
 function restorePage() {
   if (document.hidden) return;
   pageAway = false;
+  if (activeFilm.paused && !landing.hidden) playButton.hidden = true;
   syncViewport(); // Only muted background media may restart.
 }
 document.addEventListener('visibilitychange', () => document.hidden ? suspendMedia() : restorePage());
@@ -1211,7 +1158,10 @@ document.addEventListener('webkitvisibilitychange', () => {
   else restorePage();
 });
 window.addEventListener('pagehide', suspendMedia);
-window.addEventListener('blur', suspendMedia);
+window.addEventListener('blur', () => {
+  for (const player of players) player.pause();
+  if (document.hidden) suspendMedia();
+});
 document.addEventListener('freeze', suspendMedia);
 window.addEventListener('focus', restorePage);
 window.addEventListener('pageshow', restorePage);
@@ -1219,6 +1169,12 @@ document.addEventListener('resume', restorePage);
 // Some embedded webviews return without firing focus.
 document.addEventListener('pointerdown', () => {
   if (!document.hidden && pageAway) restorePage();
+  if (document.hidden || landing.hidden || event.target.closest('button, a, video')) return;
+  if (activeFilm.paused) {
+    playButton.hidden = true;
+    startFilm();
+  }
+  if (workVisible && previews.some(v => v.paused)) startPreviews();
 }, true);
 document.addEventListener('play', event => {
   if (event.target instanceof HTMLMediaElement && (document.hidden || pageAway)) event.target.pause();
@@ -1260,9 +1216,9 @@ function route(smoothArchive = false) {
   if (!showsWork) stopArchivePreview();
   if (showsWork && !archive.hasChildNodes()) renderArchive();
   if (!showsWork && previewOpen) stopPreviews();
+  if (!showsWork) previewsStopped = false;
   if (!showsWork) {
     for (const background of [activeFilm, ...previews]) {
-      cancelStart(background);
       background.pause();
       background.preload = 'none';
       if (background.hasAttribute('src') && background.networkState === 2) {
